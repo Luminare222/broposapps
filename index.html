@@ -8,11 +8,11 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Google Fonts: Inter & Outfit -->
+  <!-- Google Fonts: Plus Jakarta Sans & Inter (Tajam, Lega, & Proporsional) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
 
@@ -26,8 +26,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
       getAuth,
-      signInAnonymously,
-      onAuthStateChanged
+      signInAnonymously
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import {
       getFirestore,
@@ -47,7 +46,6 @@
       initializeApp,
       getAuth,
       signInAnonymously,
-      onAuthStateChanged,
       getFirestore,
       collection,
       doc,
@@ -68,45 +66,83 @@
       scroll-behavior: smooth;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
-    h1, h2, h3, .font-display {
-      font-family: 'Outfit', 'Inter', sans-serif;
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
     }
+
     body {
       background-color: #0A0406;
       color: #FAF5F6;
       overflow-x: hidden;
     }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
     @keyframes floatRibbon {
       0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
-      50% { transform: translateY(-10px) rotate(1.5deg) scale(1.01); }
+      50% { transform: translateY(-14px) rotate(1.5deg) scale(1.015); }
     }
+
+    @keyframes scrollDrop {
+      0% { transform: translateY(-100%); opacity: 0; }
+      35% { opacity: 1; }
+      100% { transform: translateY(220%); opacity: 0; }
+    }
+
+    .animate-spin-slow {
+      animation: spinSlow 20s linear infinite;
+    }
+
     .animate-ribbon {
-      animation: floatRibbon 9s ease-in-out infinite;
+      animation: floatRibbon 10s ease-in-out infinite;
     }
+
+    .animate-scroll-drop {
+      animation: scrollDrop 2.4s ease-in-out infinite;
+    }
+
+    /* Transisi gulir halus tanpa terpotong */
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+
+    .reveal-section.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
     ::-webkit-scrollbar {
-      width: 4px;
-      height: 4px;
+      width: 6px;
+      height: 6px;
     }
     ::-webkit-scrollbar-track {
       background: #0A0406;
     }
     ::-webkit-scrollbar-thumb {
       background: #590D22;
-      border-radius: 999px;
+      border-radius: 4px;
     }
     ::-webkit-scrollbar-thumb:hover {
       background: #881337;
     }
   </style>
 </head>
-<body class="bg-[#0A0406] text-[#FAF5F6] antialiased selection:bg-rose-600 selection:text-white">
+<body class="bg-[#0A0406] text-[#FAF5F6] antialiased selection:bg-rose-700 selection:text-white">
   <div id="root"></div>
 
   <script type="text/babel">
     const { useState, useEffect, useMemo, useRef, useCallback } = React;
 
     // ========================================================================
-    // 1. KONFIGURASI FIREBASE RESMI (OTOMATIS AKTIF UNTUK SEMUA PENGUNJUNG)
+    // 1. KONFIGURASI FIREBASE RESMI (TERTANAM LANGSUNG UNTUK SEMUA PENGUNJUNG)
     // ========================================================================
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyC7aedJd5ndbdmuF4gs1MB2v8Q6Araczwg",
@@ -132,22 +168,27 @@
         "Setiap jenis usaha punya kebutuhan berbeda. BRO POS hadir dengan aplikasi kasir khusus sesuai bidang bisnis Anda, tampilan seragam yang mudah dipelajari, dan data tersimpan aman di perangkat sendiri.",
       ctaPrimaryText: "Unduh Aplikasi",
       ctaSecondaryText: "Lihat Daftar Harga",
+      playButtonLabel: "DEMO & PANDUAN • BRO POS • ",
+      showreelTitle: "Cara Kerja BRO POS Offline",
+      showreelVideoUrl: "",
+      showreelDesc:
+        "BRO POS bekerja 100% lokal di perangkat Android Anda (HP atau Tablet). Semua data tersimpan di memori perangkat dan otomatis dicadangkan dalam 1 file .zip di folder /Download/BRO POS/ setiap kali ada perubahan transaksi.",
 
       // Section 01: Keunggulan
       sec1Tag: "KENAPA BRO POS",
       sec1TitleLine1: "Dirancang khusus sesuai",
       sec1TitleLine2: "kebutuhan usaha Anda",
       sec1Desc:
-        "Bukan satu aplikasi umum yang dipaksakan untuk semua bisnis. Tampilan antar-produk dibuat seragam agar pemilik maupun kasir langsung paham sejak hari pertama.",
+        "Bukan satu aplikasi umum yang dipaksakan untuk semua bisnis. Antarmuka antar-produk dibuat seragam agar pemilik maupun kasir langsung paham sejak hari pertama.",
       pillar1Title: "100% Offline & Data Aman",
       pillar1Desc:
-        "Seluruh transaksi, stok, dan laporan tersimpan langsung di HP atau Tablet Android Anda tanpa butuh internet maupun akun online.",
-      pillar2Title: "Backup 1 File Otomatis",
+        "Seluruh transaksi, stok, dan laporan tersimpan langsung di HP atau Tablet Android Anda tanpa butuh internet maupun server online.",
+      pillar2Title: "Backup 1 File Realtime",
       pillar2Desc:
-        "Setiap ada perubahan data, sistem otomatis mencadangkan ke 1 file .zip di folder /Download/BRO POS/ agar mudah dipulihkan kapan saja.",
-      pillar3Title: "Hak Akses Kasir Terkontrol",
+        "Setiap perubahan data langsung dicadangkan otomatis ke 1 file .zip di folder /Download/BRO POS/ agar mudah dipulihkan kapan saja.",
+      pillar3Title: "Hak Akses Kasir Fleksibel",
       pillar3Desc:
-        "Atur menu apa saja yang boleh dibuka kasir serta batasi izin edit, hapus data, maupun pembatalan transaksi (Void).",
+        "Pemilik usaha bebas membatasi menu apa saja yang boleh dibuka kasir serta membatasi izin edit, hapus data, maupun Void.",
 
       // Metrics Strip
       metric1Value: "100%",
@@ -158,15 +199,16 @@
       metric3Label: "Cetak Struk Bluetooth & LAN",
       metric4Label: "Total Unduhan Aplikasi",
 
-      // Section 02: Katalog & Gambar Halaman 2
-      sec2Tag: "PILIH SESUAI USAHA",
+      // Section 02: Tampilan HP & Layar Kustom
+      sec2Tag: "TAMPILAN APLIKASI",
       sec2TitleLine1: "Satu standar tampilan,",
       sec2TitleLine2: "fitur pas untuk setiap bisnis",
       sec2Desc:
-        "Pilih aplikasi BRO POS yang paling sesuai dengan jenis usaha Anda. Mendukung layar HP maupun Tablet Android serta cetak struk thermal Bluetooth, Wi-Fi/LAN, maupun sistem cetak Android.",
-      sec2ImageMode: "custom", // 'custom' | 'brand_logo' | 'app_preview'
-      sec2ImageUrl:
-        "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1000&q=80",
+        "Nyaman digunakan di layar HP maupun Tablet Android. Mendukung cetak struk melalui printer thermal Bluetooth, Wi-Fi/LAN, maupun sistem cetak bawaan Android.",
+      sec2PhoneMode: "custom_image", // 'custom_image' | 'brand_logo' | 'app_preview'
+      sec2PhoneImageUrl:
+        "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=80",
+      sec2PhoneCaption: "Antarmuka Kasir Cepat & Ringan",
       catalogEyebrow: "Katalog Resmi BRO POS",
       catalogTitle: "Unduh Aplikasi Kasir",
 
@@ -174,13 +216,13 @@
       sec3Tag: "LISENSI & HARGA",
       sec3Title: "Pilih paket 1, 3, 6 bulan atau lifetime",
       sec3Desc:
-        "Aktivasi mudah menggunakan kode unik offline per perangkat tanpa perlu login akun online.",
+        "Aktivasi lisensi offline menggunakan kode unik per perangkat tanpa perlu login akun online.",
 
       // Section 04: Kontak Admin
       sec4Tag: "BANTUAN & PEMESANAN",
       sec4Title: "Konsultasi jenis usaha atau pesan kode lisensi",
       sec4Desc:
-        "Hubungi admin BRO POS untuk bantuan pemilihan aplikasi, panduan cetak struk printer thermal, atau pemesanan kode aktivasi.",
+        "Hubungi admin BRO POS untuk bantuan pemilihan aplikasi sesuai bidang usaha, panduan printer thermal, atau pemesanan kode aktivasi.",
 
       // Kontak & Keamanan
       whatsappNumber: "6281234567890",
@@ -371,6 +413,7 @@
         arrowUp: (
           <path d="M12 19V5M12 5L6 11M12 5L18 11" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         ),
+        play: <polygon points="6 4 20 12 6 20 6 4" fill="currentColor" />,
         download: (
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         ),
@@ -467,11 +510,9 @@
       if (!src || hasError) {
         return (
           <div
-            className={`flex items-center justify-center bg-gradient-to-br from-[#4C0519] via-[#280812] to-[#120408] text-rose-100 font-display font-extrabold tracking-tight select-none border border-rose-400/25 ${className}`}
+            className={`flex items-center justify-center bg-gradient-to-br from-[#4C0519] via-[#280812] to-[#120408] text-rose-100 font-display font-extrabold tracking-tight select-none border border-rose-400/20 ${className}`}
           >
-            <span className="text-xs sm:text-sm">
-              {fallbackLabel.slice(0, 2).toUpperCase()}
-            </span>
+            <span className="text-sm">{fallbackLabel.slice(0, 2).toUpperCase()}</span>
           </div>
         );
       }
@@ -488,7 +529,55 @@
     }
 
     // ========================================================================
-    // 5. APLIKASI UTAMA BRO POS
+    // 5. WRAPPER REVEAL HALUS SAAT SCROLL (TIDAK PERNAH TERPOTONG)
+    // ========================================================================
+    function RevealBlock({ children, className = "" }) {
+      const ref = useRef(null);
+      const [visible, setVisible] = useState(false);
+
+      useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+
+        if (!("IntersectionObserver" in window)) {
+          setVisible(true);
+          return;
+        }
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                setVisible(true);
+                observer.unobserve(el);
+              }
+            });
+          },
+          { threshold: 0.06, rootMargin: "0px 0px -30px 0px" }
+        );
+
+        observer.observe(el);
+
+        // Pengaman agar elemen tidak pernah tersangkut tersembunyi
+        const fallback = setTimeout(() => setVisible(true), 1200);
+        return () => {
+          observer.disconnect();
+          clearTimeout(fallback);
+        };
+      }, []);
+
+      return (
+        <div
+          ref={ref}
+          className={`reveal-section ${visible ? "is-visible" : ""} ${className}`}
+        >
+          {children}
+        </div>
+      );
+    }
+
+    // ========================================================================
+    // 6. APLIKASI UTAMA BRO POS
     // ========================================================================
     function App() {
       const [fbContext, setFbContext] = useState(null);
@@ -500,11 +589,14 @@
       const [pricingPlans, setPricingPlans] = useState(INITIAL_PRICING);
       const [brandConfig, setBrandConfig] = useState(DEFAULT_BRAND_CONFIG);
 
-      // UI State
+      // Interactive UI State
       const [searchQuery, setSearchQuery] = useState("");
-      const [activePillarIndex, setActivePillarIndex] = useState(0);
-      const [mousePos, setMousePos] = useState({ x: 50, y: 25 });
+      const [activePillarIndex, setActivePillarIndex] = useState(1);
+      const [selectedPhoneAppId, setSelectedPhoneAppId] = useState("bropos-toko-warung");
+      const [phoneTilt, setPhoneTilt] = useState({ rx: 0, ry: 0 });
+      const [mousePos, setMousePos] = useState({ x: 50, y: 20 });
       const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const [showreelModalOpen, setShowreelModalOpen] = useState(false);
 
       // Detail Modal & Multi-Photo Gallery
       const [detailModalApp, setDetailModalApp] = useState(null);
@@ -544,7 +636,7 @@
       const [editingApp, setEditingApp] = useState(null);
       const [appForm, setAppForm] = useState(emptyAppForm);
 
-      // Form State: Price List (1 Bulan, 3 Bulan, 6 Bulan, Lifetime + Spesial Fitur)
+      // Form State: Price List
       const emptyPlanForm = {
         name: "",
         subtitle: "",
@@ -597,12 +689,11 @@
         });
       };
 
-      // Inisialisasi Firebase Langsung dengan API Key Tertanam
+      // Inisialisasi Firebase
       useEffect(() => {
         const bootFirebase = () => {
           const sdk = window.__FIREBASE_SDK__;
           if (!sdk) return;
-
           try {
             const app = sdk.initializeApp(FIREBASE_CONFIG);
             const db = sdk.getFirestore(app);
@@ -620,7 +711,7 @@
         }
       }, []);
 
-      // Listener Real-time Firestore untuk Semua Pengunjung
+      // Listener Real-time Firestore
       useEffect(() => {
         if (!fbContext) return;
         const { sdk, db } = fbContext;
@@ -656,9 +747,7 @@
               setApps(list);
             }
           },
-          () => {
-            setDbSynced(false);
-          }
+          () => setDbSynced(false)
         );
 
         const pricingCol = sdk.collection(
@@ -706,7 +795,14 @@
           (snap) => {
             setLastSyncTime(formatNowTime());
             if (snap.exists()) {
-              setBrandConfig((prev) => ({ ...prev, ...snap.data() }));
+              const data = snap.data();
+              setBrandConfig((prev) => ({
+                ...prev,
+                ...data,
+                // Migrasi kompatibel jika field lama sec2ImageUrl ada
+                sec2PhoneImageUrl:
+                  data.sec2PhoneImageUrl || data.sec2ImageUrl || prev.sec2PhoneImageUrl
+              }));
             } else {
               sdk.setDoc(brandDoc, DEFAULT_BRAND_CONFIG).catch(() => {});
             }
@@ -721,7 +817,12 @@
         };
       }, [fbContext]);
 
-      // Fungsi Sinkronisasi Manual di Panel Admin
+      useEffect(() => {
+        if (apps.length > 0 && !apps.some((a) => a.id === selectedPhoneAppId)) {
+          setSelectedPhoneAppId(apps[0].id);
+        }
+      }, [apps, selectedPhoneAppId]);
+
       const handleManualSync = async () => {
         if (!fbContext) {
           showToast("Koneksi cloud belum siap.", "error");
@@ -780,6 +881,17 @@
         setMousePos({ x, y });
       };
 
+      const handlePhoneMouseMove = (e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / rect.width - 0.5;
+        const relY = (e.clientY - rect.top) / rect.height - 0.5;
+        setPhoneTilt({ rx: -relY * 14, ry: relX * 14 });
+      };
+
+      const handlePhoneMouseLeave = () => {
+        setPhoneTilt({ rx: 0, ry: 0 });
+      };
+
       const buildWhatsAppLink = (customMessage) => {
         const cleanPhone = (brandConfig.whatsappNumber || "6281234567890").replace(/[^0-9]/g, "");
         const text = encodeURIComponent(
@@ -806,23 +918,29 @@
         });
       }, [apps, searchQuery]);
 
+      const activePhoneApp = useMemo(() => {
+        return apps.find((a) => a.id === selectedPhoneAppId) || apps[0] || INITIAL_APPS[0];
+      }, [apps, selectedPhoneAppId]);
+
       const totalLiveDownloads = useMemo(() => {
         return apps.reduce((sum, item) => sum + (Number(item.downloads) || 0), 0);
       }, [apps]);
 
-      // Tentukan gambar yang ditampilkan di Bagian 2 (Section 02)
-      const section2DisplayImage = useMemo(() => {
-        if (brandConfig.sec2ImageMode === "brand_logo" && brandConfig.brandLogoUrl) {
-          return brandConfig.brandLogoUrl;
+      // Tentukan gambar yang muncul di dalam layar HP Slide 2
+      const phoneScreenImage = useMemo(() => {
+        if (brandConfig.sec2PhoneMode === "app_preview") {
+          return activePhoneApp?.galleryUrls?.[0] || activePhoneApp?.iconUrl || "";
         }
-        if (brandConfig.sec2ImageUrl) {
-          return brandConfig.sec2ImageUrl;
+        if (brandConfig.sec2PhoneMode === "brand_logo") {
+          return brandConfig.brandLogoUrl || "";
         }
-        if (brandConfig.brandLogoUrl) {
-          return brandConfig.brandLogoUrl;
-        }
-        return apps[0]?.galleryUrls?.[0] || apps[0]?.iconUrl || "";
-      }, [brandConfig, apps]);
+        return (
+          brandConfig.sec2PhoneImageUrl ||
+          activePhoneApp?.galleryUrls?.[0] ||
+          brandConfig.brandLogoUrl ||
+          ""
+        );
+      }, [brandConfig, activePhoneApp]);
 
       const handleDownloadApp = async (targetApp) => {
         if (!targetApp) return;
@@ -981,7 +1099,7 @@
         }
       };
 
-      // CRUD Price List (1 Bulan, 3 Bulan, 6 Bulan, Lifetime + Spesial Fitur)
+      // CRUD Price List
       const startCreatePlan = () => {
         setEditingPlan(null);
         setPlanForm({ ...emptyPlanForm, orderOrder: pricingPlans.length + 1 });
@@ -1106,7 +1224,7 @@
               { merge: true }
             );
           }
-          showToast("Teks UI, foto & kontak admin berhasil disimpan.", "success");
+          showToast("Pengaturan layar HP, foto, teks & kontak berhasil disimpan.", "success");
         } catch (err) {
           showToast("Gagal menyimpan perubahan.", "error");
         }
@@ -1133,52 +1251,55 @@
       return (
         <div
           onMouseMove={handleMouseMove}
-          className="min-h-screen bg-[#0A0406] text-[#FAF5F6] overflow-x-hidden relative text-xs sm:text-sm"
+          className="min-h-screen bg-[#0A0406] text-[#FAF5F6] overflow-x-hidden relative"
         >
           {/* Ambient Burgundy Cursor Glow */}
           <div
             className="pointer-events-none fixed inset-0 z-0 transition-opacity duration-500"
             style={{
-              background: `radial-gradient(560px circle at ${mousePos.x}% ${mousePos.y}%, rgba(190, 18, 60, 0.13), transparent 70%)`
+              background: `radial-gradient(640px circle at ${mousePos.x}% ${mousePos.y}%, rgba(190, 18, 60, 0.14), transparent 70%)`
             }}
           />
 
           {/* ================================================================
-              HEADER NAVIGATION (COMPACT DI HP, LOGO BRAND KUSTOM, TEMA BURGUNDY)
+              HEADER NAVIGATION (BERSIH, TANPA PILL, IKON WA & TELEGRAM BURGUNDY)
           ================================================================ */}
           <header className="sticky top-0 z-40 backdrop-blur-xl bg-[#0A0406]/85 border-b border-rose-200/10">
-            <div className="max-w-7xl mx-auto px-3.5 sm:px-8 py-2 sm:py-3 flex items-center justify-between gap-2">
-              {/* Brand Logo (Ketuk 5x untuk membuka Panel Admin Rahasia) */}
+            <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+              {/* Logo Brand (Ketuk 5x untuk Panel Admin) */}
               <div
                 onClick={handleSecretTap}
-                className="flex items-center gap-2 cursor-pointer select-none group"
+                className="flex items-center gap-2.5 cursor-pointer select-none group"
               >
                 {brandConfig.brandLogoUrl ? (
                   <SafeUrlImage
                     src={brandConfig.brandLogoUrl}
                     alt={brandConfig.brandName}
                     fallbackLabel={brandConfig.brandName}
-                    className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl object-cover border border-rose-400/30 shadow-md"
+                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-cover border border-rose-400/30 shadow-md"
                   />
                 ) : (
-                  <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-gradient-to-br from-rose-600 to-[#590D22] flex items-center justify-center shadow-lg shadow-rose-950/60 border border-rose-400/30 group-active:scale-95 transition-transform">
-                    <span className="font-display font-extrabold text-white tracking-tight text-xs sm:text-base">
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-br from-rose-600 to-[#590D22] flex items-center justify-center shadow-lg shadow-rose-950/60 border border-rose-400/30 group-active:scale-95 transition-transform">
+                    <span className="font-display font-extrabold text-white tracking-tight text-sm sm:text-base">
                       BP
                     </span>
                   </div>
                 )}
-                <span className="font-display font-bold text-sm sm:text-lg tracking-tight text-[#FAF5F6]">
+                <span className="font-display font-bold text-base sm:text-xl tracking-tight text-[#FAF5F6]">
                   {brandConfig.brandName}
                 </span>
               </div>
 
               {/* Desktop Navigation */}
-              <nav className="hidden md:flex items-center gap-7 text-xs sm:text-sm font-medium text-[#D6C2C7]">
-                <a href="#aplikasi" className="hover:text-white transition-colors">
-                  Aplikasi
-                </a>
+              <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-[#D6C2C7]">
                 <a href="#keunggulan" className="hover:text-white transition-colors">
                   Keunggulan
+                </a>
+                <a href="#tampilan" className="hover:text-white transition-colors">
+                  Tampilan
+                </a>
+                <a href="#aplikasi" className="hover:text-white transition-colors">
+                  Aplikasi
                 </a>
                 <a href="#harga" className="hover:text-white transition-colors">
                   Daftar Harga
@@ -1188,17 +1309,17 @@
                 </a>
               </nav>
 
-              {/* WhatsApp & Telegram Icons (Warna Seragam Tema Burgundy) */}
-              <div className="flex items-center gap-1.5 sm:gap-2">
+              {/* Ikon WhatsApp & Telegram (Kotak Sudut Halus, Seragam Burgundy) */}
+              <div className="flex items-center gap-2">
                 <a
                   href={buildWhatsAppLink()}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="WhatsApp Admin"
                   title="Chat WhatsApp Admin"
-                  className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-[#220911] hover:bg-rose-600 border border-rose-400/25 text-rose-200 hover:text-white flex items-center justify-center transition-all active:scale-95"
+                  className="w-9 h-9 rounded-lg bg-[#220911] hover:bg-rose-600 border border-rose-400/25 text-rose-200 hover:text-white flex items-center justify-center transition-all active:scale-95"
                 >
-                  <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <WhatsAppIcon className="w-4 h-4" />
                 </a>
 
                 <a
@@ -1207,61 +1328,52 @@
                   rel="noopener noreferrer"
                   aria-label="Telegram Admin"
                   title="Chat Telegram Admin"
-                  className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-[#220911] hover:bg-rose-600 border border-rose-400/25 text-rose-200 hover:text-white flex items-center justify-center transition-all active:scale-95"
+                  className="w-9 h-9 rounded-lg bg-[#220911] hover:bg-rose-600 border border-rose-400/25 text-rose-200 hover:text-white flex items-center justify-center transition-all active:scale-95"
                 >
-                  <TelegramIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <TelegramIcon className="w-4 h-4" />
                 </a>
 
                 <button
                   onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                   aria-label="Menu"
-                  className="w-7 h-7 rounded-full bg-[#19090E] border border-rose-200/15 text-rose-100 hover:bg-[#290E17] flex items-center justify-center transition-colors md:hidden cursor-pointer"
+                  className="w-9 h-9 rounded-lg bg-[#19090E] border border-rose-200/15 text-rose-100 hover:bg-[#290E17] flex items-center justify-center transition-colors md:hidden cursor-pointer"
                 >
-                  <Icon name={mobileMenuOpen ? "x" : "menu"} className="w-3.5 h-3.5" />
+                  <Icon name={mobileMenuOpen ? "x" : "menu"} className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
             {mobileMenuOpen && (
-              <div className="md:hidden bg-[#12060A] border-b border-rose-200/10 px-3.5 py-2.5 space-y-1">
-                <a
-                  href="#aplikasi"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block py-1.5 px-3 rounded-lg hover:bg-white/5 text-xs font-medium text-rose-100"
-                >
-                  Unduh Aplikasi
-                </a>
-                <a
-                  href="#keunggulan"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block py-1.5 px-3 rounded-lg hover:bg-white/5 text-xs font-medium text-rose-100"
-                >
-                  Keunggulan Offline
-                </a>
-                <a
-                  href="#harga"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block py-1.5 px-3 rounded-lg hover:bg-white/5 text-xs font-medium text-rose-100"
-                >
-                  Daftar Harga
-                </a>
-                <a
-                  href="#kontak"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block py-1.5 px-3 rounded-lg hover:bg-white/5 text-xs font-medium text-rose-100"
-                >
-                  Kontak Admin
-                </a>
+              <div className="md:hidden bg-[#12060A] border-b border-rose-200/10 px-5 py-4 space-y-1.5">
+                {[
+                  { href: "#keunggulan", label: "Keunggulan Offline" },
+                  { href: "#tampilan", label: "Tampilan Aplikasi" },
+                  { href: "#aplikasi", label: "Unduh Aplikasi" },
+                  { href: "#harga", label: "Daftar Harga" },
+                  { href: "#kontak", label: "Kontak Admin" }
+                ].map((navItem) => (
+                  <a
+                    key={navItem.href}
+                    href={navItem.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block py-2 px-3 rounded-lg hover:bg-white/5 text-sm font-medium text-rose-100"
+                  >
+                    {navItem.label}
+                  </a>
+                ))}
               </div>
             )}
           </header>
 
           {/* ================================================================
-              HERO SECTION (RINGKAS & PROPORSIONAL DI HP, BERSIH TANPA UI BERLEBIH)
+              HERO SECTION (LEGA, JUDUL TIDAK BERDEMPETAN, TOMBOL PLAY INTERAKTIF)
           ================================================================ */}
-          <section id="top" className="relative z-10 pt-7 pb-10 sm:pt-16 sm:pb-24 overflow-hidden">
+          <section
+            id="top"
+            className="relative z-10 pt-12 pb-16 sm:pt-20 sm:pb-28 lg:pt-24 lg:pb-32 overflow-hidden"
+          >
             {/* Sculptural Burgundy 3D Ribbon */}
-            <div className="pointer-events-none absolute -right-24 top-0 sm:right-0 lg:right-8 w-[260px] sm:w-[600px] lg:w-[740px] h-[300px] sm:h-[580px] opacity-70 animate-ribbon">
+            <div className="pointer-events-none absolute -right-28 top-6 sm:-right-8 lg:right-6 w-[380px] sm:w-[640px] lg:w-[780px] h-[420px] sm:h-[620px] opacity-80 animate-ribbon">
               <svg viewBox="0 0 800 700" fill="none" className="w-full h-full">
                 <defs>
                   <linearGradient id="burgundyRibbon1" x1="120" y1="60" x2="720" y2="620" gradientUnits="userSpaceOnUse">
@@ -1276,7 +1388,7 @@
                     <stop offset="100%" stopColor="#1F070E" stopOpacity="0.95" />
                   </linearGradient>
                   <radialGradient id="burgundyOrb" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stopColor="#E11D48" stopOpacity="0.48" />
+                    <stop offset="0%" stopColor="#E11D48" stopOpacity="0.52" />
                     <stop offset="60%" stopColor="#4C0519" stopOpacity="0.2" />
                     <stop offset="100%" stopColor="#0A0406" stopOpacity="0" />
                   </radialGradient>
@@ -1297,86 +1409,137 @@
               </svg>
             </div>
 
-            <div className="max-w-7xl mx-auto px-3.5 sm:px-8 relative">
+            <div className="max-w-7xl mx-auto px-5 sm:px-8 relative">
               <div className="max-w-2xl">
-                <div className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-medium text-rose-200/90 mb-3 sm:mb-5 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-[#1C0910]/90 border border-rose-400/20 backdrop-blur-md">
-                  <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e]" />
+                {/* Eyebrow Teks Bersih (TANPA PILL BOX) */}
+                <div className="flex items-center gap-2.5 text-xs sm:text-sm font-semibold tracking-wide text-rose-300 mb-5">
+                  <span className="w-2 h-2 bg-rose-500 rotate-45 shrink-0" />
                   <span>{brandConfig.badgeText}</span>
                 </div>
 
-                <h1 className="text-[22px] sm:text-4xl lg:text-[58px] font-extrabold tracking-[-0.025em] leading-[1.15] text-[#FAF5F6]">
-                  {brandConfig.heroTitleLine1}
-                  <br />
-                  <span className="bg-gradient-to-r from-[#FAF5F6] via-[#FECDD3] to-[#FB7185] bg-clip-text text-transparent">
+                {/* Judul Utama Lega & Tidak Berdempetan */}
+                <h1 className="text-[28px] sm:text-5xl lg:text-[62px] font-extrabold tracking-[-0.02em] leading-[1.22] sm:leading-[1.16] text-[#FAF5F6]">
+                  <span className="block">{brandConfig.heroTitleLine1}</span>
+                  <span className="block mt-1.5 sm:mt-2 bg-gradient-to-r from-[#FAF5F6] via-[#FECDD3] to-[#FB7185] bg-clip-text text-transparent">
                     {brandConfig.heroTitleLine2}
                   </span>
                 </h1>
 
-                <p className="mt-3 sm:mt-5 text-xs sm:text-base text-[#D6C2C7] max-w-xl leading-relaxed">
+                {/* Paragraf Pengantar */}
+                <p className="mt-6 text-sm sm:text-base lg:text-lg text-[#D6C2C7] max-w-xl leading-relaxed">
                   {brandConfig.heroSubtitle}
                 </p>
 
-                <div className="mt-5 sm:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3.5">
+                {/* Tombol Aksi Kotak Sudut Halus (TANPA PILL) */}
+                <div className="mt-9 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
                   <a
                     href="#aplikasi"
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:px-6 sm:py-3 rounded-full bg-[#FAF5F6] hover:bg-rose-100 text-[#140509] font-bold text-xs sm:text-sm shadow-lg transition-all hover:-translate-y-0.5"
+                    className="inline-flex items-center justify-center gap-3 px-6 py-3.5 rounded-xl bg-[#FAF5F6] hover:bg-rose-100 text-[#140509] font-bold text-sm shadow-xl shadow-black/40 transition-all hover:-translate-y-0.5 active:translate-y-0"
                   >
                     <span>{brandConfig.ctaPrimaryText}</span>
-                    <span className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-[#140509] text-white flex items-center justify-center">
-                      <Icon name="arrowUpRight" className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+                    <span className="w-6 h-6 rounded-md bg-[#140509] text-white flex items-center justify-center">
+                      <Icon name="arrowUpRight" className="w-3.5 h-3.5" />
                     </span>
                   </a>
 
                   <a
                     href="#harga"
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:px-6 sm:py-3 rounded-full bg-[#1C0910]/90 hover:bg-[#2B0E18] text-rose-100 font-semibold text-xs sm:text-sm border border-rose-300/20 transition-all"
+                    className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#1C0910]/90 hover:bg-[#2B0E18] text-rose-100 font-semibold text-sm border border-rose-300/20 transition-all"
                   >
                     <span>{brandConfig.ctaSecondaryText}</span>
-                    <Icon name="arrowRight" className="w-3.5 h-3.5 text-rose-400" />
+                    <Icon name="arrowRight" className="w-4 h-4 text-rose-400" />
                   </a>
                 </div>
               </div>
+
+              {/* Baris Bawah Hero: Scroll Indicator (Kiri) & Tombol Play Berputar Interaktif (Kanan) */}
+              <div className="mt-14 sm:mt-20 flex items-end justify-between gap-4">
+                <a
+                  href="#keunggulan"
+                  className="inline-flex items-center gap-3.5 group text-xs text-[#C4A8B0] hover:text-white transition-colors"
+                >
+                  <div className="w-px h-14 bg-rose-200/20 relative overflow-hidden">
+                    <div className="w-full h-5 bg-rose-400 animate-scroll-drop" />
+                  </div>
+                  <span className="leading-relaxed tracking-wide">
+                    Gulir
+                    <br />
+                    ke bawah
+                  </span>
+                </a>
+
+                {/* Tombol Play Interaktif Berputar (Sesuai Referensi) */}
+                <button
+                  type="button"
+                  onClick={() => setShowreelModalOpen(true)}
+                  aria-label="Lihat Demo & Panduan BRO POS"
+                  className="relative w-24 h-24 sm:w-32 sm:h-32 flex items-center justify-center group cursor-pointer shrink-0"
+                >
+                  <svg
+                    viewBox="0 0 120 120"
+                    className="w-full h-full animate-spin-slow text-rose-200/80"
+                  >
+                    <defs>
+                      <path
+                        id="playWheelPath"
+                        d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0"
+                      />
+                    </defs>
+                    <text fontSize="9.8" fontWeight="700" letterSpacing="2.2" fill="currentColor">
+                      <textPath href="#playWheelPath">
+                        {brandConfig.playButtonLabel || "DEMO & PANDUAN • BRO POS • "}
+                      </textPath>
+                    </text>
+                  </svg>
+                  <div className="absolute w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-[#FAF5F6] text-[#140509] flex items-center justify-center shadow-2xl group-hover:scale-110 group-hover:bg-rose-600 group-hover:text-white transition-all duration-300">
+                    <Icon name="play" className="w-4 h-4 sm:w-5 sm:h-5 ml-0.5" />
+                  </div>
+                </button>
+              </div>
             </div>
+
+            {/* Transisi Gradien Halus ke Bagian 01 */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-[#12060A]" />
           </section>
 
           {/* ================================================================
-              SECTION 01: KEUNGGULAN UTAMA BRO POS
+              SECTION 01: KEUNGGULAN UTAMA (3 KARTU KACA INTERAKTIF)
           ================================================================ */}
-          <section id="keunggulan" className="relative z-10 bg-[#12060A] border-y border-rose-200/10 py-9 sm:py-20">
-            <div className="max-w-7xl mx-auto px-3.5 sm:px-8">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+          <section id="keunggulan" className="relative z-10 bg-[#12060A] py-16 sm:py-24 lg:py-28">
+            <RevealBlock className="max-w-7xl mx-auto px-5 sm:px-8">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                 <div className="lg:col-span-5">
-                  <div className="flex items-center gap-2 text-[10px] sm:text-xs font-semibold tracking-widest text-rose-300/80 mb-2.5 sm:mb-3.5">
+                  <div className="flex items-center gap-3 text-xs font-semibold tracking-widest text-rose-300/85 mb-4">
                     <span>01</span>
-                    <span className="w-5 sm:w-8 h-px bg-rose-400/40" />
+                    <span className="w-8 h-px bg-rose-400/45" />
                     <span>{brandConfig.sec1Tag}</span>
                   </div>
 
-                  <h2 className="text-lg sm:text-3xl lg:text-4xl font-bold tracking-tight leading-[1.18] text-[#FAF5F6]">
-                    {brandConfig.sec1TitleLine1}
-                    <br />
-                    {brandConfig.sec1TitleLine2}
+                  <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-[1.25] text-[#FAF5F6]">
+                    <span className="block">{brandConfig.sec1TitleLine1}</span>
+                    <span className="block mt-1">{brandConfig.sec1TitleLine2}</span>
                   </h2>
 
-                  <p className="mt-2.5 sm:mt-4 text-xs sm:text-sm text-[#C4A8B0] leading-relaxed max-w-md">
+                  <p className="mt-5 text-sm sm:text-base text-[#C4A8B0] leading-relaxed max-w-md">
                     {brandConfig.sec1Desc}
                   </p>
 
                   <a
                     href={buildWhatsAppLink(
-                      `Halo Admin ${brandConfig.brandName}, saya ingin tanya aplikasi kasir yang cocok untuk usaha saya.`
+                      `Halo Admin ${brandConfig.brandName}, saya ingin konsultasi aplikasi kasir yang cocok untuk usaha saya.`
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-4 sm:mt-6 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#FAF5F6] pb-0.5 border-b border-rose-400/50 hover:border-rose-400 hover:text-rose-300 transition-colors"
+                    className="mt-7 inline-flex items-center gap-2.5 text-sm font-semibold text-[#FAF5F6] pb-1.5 border-b border-rose-400/50 hover:border-rose-400 hover:text-rose-300 transition-colors"
                   >
                     <span>Tanya kecocokan untuk usaha Anda</span>
-                    <Icon name="arrowRight" className="w-3.5 h-3.5" />
+                    <Icon name="arrowRight" className="w-4 h-4" />
                   </a>
                 </div>
 
+                {/* 3 Kartu Kaca Interaktif dengan Efek Fokus */}
                 <div className="lg:col-span-7">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 items-stretch">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 items-stretch">
                     {pillars.map((pillar, idx) => {
                       const isActive = activePillarIndex === idx;
                       return (
@@ -1384,339 +1547,477 @@
                           key={idx}
                           onMouseEnter={() => setActivePillarIndex(idx)}
                           onClick={() => setActivePillarIndex(idx)}
-                          className={`rounded-xl sm:rounded-2xl p-3.5 sm:p-5 transition-all duration-300 cursor-pointer border backdrop-blur-xl ${
+                          className={`rounded-2xl p-5 sm:p-6 transition-all duration-300 cursor-pointer border backdrop-blur-xl flex flex-col justify-between ${
                             isActive
-                              ? "bg-gradient-to-b from-[#330E1A] to-[#1B070E] border-rose-400/50 shadow-lg shadow-rose-950/70"
-                              : "bg-[#19080E]/80 border-rose-200/10 hover:border-rose-300/30 opacity-90"
+                              ? "bg-gradient-to-b from-[#340E1B] to-[#1A070D] border-rose-400/50 shadow-2xl shadow-rose-950/80 sm:-translate-y-2.5"
+                              : "bg-[#19080E]/85 border-rose-200/10 hover:border-rose-300/30 opacity-90"
                           }`}
                         >
-                          <div
-                            className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center mb-2.5 sm:mb-4 border ${
-                              isActive
-                                ? "bg-rose-500/20 border-rose-400/40 text-rose-200"
-                                : "bg-white/5 border-white/10 text-rose-300/70"
-                            }`}
-                          >
-                            <Icon name={pillar.icon} className="w-4 h-4" />
+                          <div>
+                            <div
+                              className={`w-10 h-10 rounded-xl flex items-center justify-center mb-5 border ${
+                                isActive
+                                  ? "bg-rose-500/20 border-rose-400/40 text-rose-200"
+                                  : "bg-white/5 border-white/10 text-rose-300/75"
+                              }`}
+                            >
+                              <Icon name={pillar.icon} className="w-5 h-5" />
+                            </div>
+                            <h3 className="text-base sm:text-lg font-bold text-[#FAF5F6] leading-snug">
+                              {pillar.title}
+                            </h3>
+                            <p className="mt-3 text-xs sm:text-sm text-[#C4A8B0] leading-relaxed">
+                              {pillar.desc}
+                            </p>
                           </div>
-                          <h3 className="text-sm sm:text-base font-bold text-[#FAF5F6] tracking-tight">
-                            {pillar.title}
-                          </h3>
-                          <p className="mt-1.5 text-[11px] sm:text-xs text-[#C4A8B0] leading-relaxed">
-                            {pillar.desc}
-                          </p>
                         </div>
                       );
                     })}
                   </div>
+
+                  {/* Indikator Garis Interaktif (Bukan Pill) */}
+                  <div className="mt-7 flex items-center justify-center gap-2">
+                    {pillars.map((_, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setActivePillarIndex(idx)}
+                        aria-label={`Pilih keunggulan ${idx + 1}`}
+                        className={`h-1.5 rounded-sm transition-all cursor-pointer ${
+                          activePillarIndex === idx
+                            ? "w-8 bg-rose-400"
+                            : "w-3 bg-rose-200/25 hover:bg-rose-200/50"
+                        }`}
+                      />
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
+            </RevealBlock>
           </section>
 
           {/* ================================================================
-              METRICS BAND (COMPACT DI HP)
+              METRICS BAND (STRIP SOROTAN ANGKA)
           ================================================================ */}
-          <section className="relative z-10 bg-gradient-to-r from-[#240912] via-[#3A0E1D] to-[#240912] border-b border-rose-300/15 py-6 sm:py-12">
-            <div className="max-w-7xl mx-auto px-3.5 sm:px-8">
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-4 text-center">
-                <div className="lg:border-r lg:border-rose-200/15 px-1">
-                  <div className="font-display text-lg sm:text-3xl font-extrabold tracking-tight text-[#FAF5F6]">
+          <section className="relative z-10 bg-gradient-to-r from-[#210810] via-[#3A0E1D] to-[#210810] border-y border-rose-300/15 py-12 sm:py-16">
+            <RevealBlock className="max-w-7xl mx-auto px-5 sm:px-8">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-4 text-center">
+                <div className="lg:border-r lg:border-rose-200/15 px-2">
+                  <div className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-[#FAF5F6]">
                     {brandConfig.metric1Value}
                   </div>
-                  <div className="mt-0.5 text-[10px] sm:text-xs text-rose-200/80 font-medium">
+                  <div className="mt-2 text-xs sm:text-sm text-rose-200/80 font-medium">
                     {brandConfig.metric1Label}
                   </div>
                 </div>
 
-                <div className="lg:border-r lg:border-rose-200/15 px-1">
-                  <div className="font-display text-lg sm:text-3xl font-extrabold tracking-tight text-[#FAF5F6]">
+                <div className="lg:border-r lg:border-rose-200/15 px-2">
+                  <div className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-[#FAF5F6]">
                     {brandConfig.metric2Value}
                   </div>
-                  <div className="mt-0.5 text-[10px] sm:text-xs text-rose-200/80 font-medium">
+                  <div className="mt-2 text-xs sm:text-sm text-rose-200/80 font-medium">
                     {brandConfig.metric2Label}
                   </div>
                 </div>
 
-                <div className="lg:border-r lg:border-rose-200/15 px-1">
-                  <div className="font-display text-lg sm:text-3xl font-extrabold tracking-tight text-[#FAF5F6]">
+                <div className="lg:border-r lg:border-rose-200/15 px-2">
+                  <div className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-[#FAF5F6]">
                     {brandConfig.metric3Value}
                   </div>
-                  <div className="mt-0.5 text-[10px] sm:text-xs text-rose-200/80 font-medium">
+                  <div className="mt-2 text-xs sm:text-sm text-rose-200/80 font-medium">
                     {brandConfig.metric3Label}
                   </div>
                 </div>
 
-                <div className="px-1">
-                  <div className="font-display text-lg sm:text-3xl font-extrabold tracking-tight text-[#FAF5F6]">
+                <div className="px-2">
+                  <div className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-[#FAF5F6]">
                     {totalLiveDownloads.toLocaleString()}+
                   </div>
-                  <div className="mt-0.5 text-[10px] sm:text-xs text-rose-200/80 font-medium">
+                  <div className="mt-2 text-xs sm:text-sm text-rose-200/80 font-medium">
                     {brandConfig.metric4Label}
                   </div>
                 </div>
               </div>
-            </div>
+            </RevealBlock>
           </section>
 
           {/* ================================================================
-              SECTION 02: HALAMAN 2 (GAMBAR BRAND/KUSTOM) & KATALOG APLIKASI
+              SECTION 02: MOCKUP HP MIRING INTERAKTIF (LAYAR BISA DIGANTI FOTO)
           ================================================================ */}
-          <section id="aplikasi" className="relative z-10 py-10 sm:py-20">
-            <div className="max-w-7xl mx-auto px-3.5 sm:px-8">
-              {/* Split Showcase Bagian 2 */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 items-center mb-10 sm:mb-16">
+          <section
+            id="tampilan"
+            className="relative z-10 py-16 sm:py-24 lg:py-28 bg-gradient-to-b from-[#0A0406] via-[#110509] to-[#0A0406]"
+          >
+            <RevealBlock className="max-w-7xl mx-auto px-5 sm:px-8">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+                {/* Kiri: Penjelasan & Pemilih Aplikasi */}
                 <div className="lg:col-span-6">
-                  <div className="flex items-center gap-2 text-[10px] sm:text-xs font-semibold tracking-widest text-rose-300/80 mb-2.5 sm:mb-3.5">
+                  <div className="flex items-center gap-3 text-xs font-semibold tracking-widest text-rose-300/85 mb-4">
                     <span>02</span>
-                    <span className="w-5 sm:w-8 h-px bg-rose-400/40" />
+                    <span className="w-8 h-px bg-rose-400/45" />
                     <span>{brandConfig.sec2Tag}</span>
                   </div>
 
-                  <h2 className="text-lg sm:text-3xl lg:text-4xl font-bold tracking-tight leading-[1.18] text-[#FAF5F6]">
-                    {brandConfig.sec2TitleLine1}
-                    <br />
-                    {brandConfig.sec2TitleLine2}
+                  <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-[1.25] text-[#FAF5F6]">
+                    <span className="block">{brandConfig.sec2TitleLine1}</span>
+                    <span className="block mt-1">{brandConfig.sec2TitleLine2}</span>
                   </h2>
 
-                  <p className="mt-2.5 sm:mt-4 text-xs sm:text-sm text-[#C4A8B0] leading-relaxed max-w-md">
+                  <p className="mt-5 text-sm sm:text-base text-[#C4A8B0] leading-relaxed max-w-md">
                     {brandConfig.sec2Desc}
                   </p>
+
+                  {/* Pemilih Aplikasi Cepat (Tombol Kotak Rapi, Tanpa Pill) */}
+                  <div className="mt-8">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-rose-300/80 mb-3">
+                      Pilih produk BRO POS:
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-md">
+                      {apps.slice(0, 4).map((item) => {
+                        const active = item.id === activePhoneApp?.id;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => setSelectedPhoneAppId(item.id)}
+                            className={`px-3.5 py-2.5 rounded-xl text-left text-xs sm:text-sm font-semibold transition-all cursor-pointer border flex items-center justify-between gap-2 ${
+                              active
+                                ? "bg-rose-600/20 text-white border-rose-400 shadow-lg shadow-rose-950/60"
+                                : "bg-[#17070C] text-rose-200/80 border-rose-200/15 hover:border-rose-400/40"
+                            }`}
+                          >
+                            <span className="truncate">{item.name}</span>
+                            <span className="text-[11px] font-mono text-rose-300 shrink-0">
+                              {item.version}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {activePhoneApp && (
+                    <div className="mt-7 flex flex-wrap items-center gap-4">
+                      <button
+                        type="button"
+                        onClick={() => handleDownloadApp(activePhoneApp)}
+                        className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-gradient-to-r from-rose-600 to-[#9F1239] hover:from-rose-500 hover:to-[#BE123C] text-white font-bold text-sm shadow-xl shadow-rose-950/80 transition-all active:scale-95 cursor-pointer"
+                      >
+                        <Icon name="download" className="w-4 h-4" />
+                        <span>Unduh {activePhoneApp.name}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => openAppDetail(activePhoneApp, 0)}
+                        className="inline-flex items-center gap-2 text-sm font-semibold text-rose-200 hover:text-white pb-1 border-b border-rose-300/40 transition-colors cursor-pointer"
+                      >
+                        <span>Lihat detail & foto</span>
+                        <Icon name="arrowRight" className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
                 </div>
 
-                {/* Bingkai Gambar Bagian 2 (Bisa diganti Logo Brand atau Foto Kustom di Admin) */}
-                <div className="lg:col-span-6 flex justify-center">
-                  <div className="w-full max-w-[300px] sm:max-w-[440px] rounded-2xl sm:rounded-3xl overflow-hidden bg-[#18070D] border border-rose-300/20 shadow-2xl shadow-rose-950/60">
-                    {brandConfig.sec2ImageMode === "brand_logo" ? (
-                      <div className="aspect-[16/10] flex flex-col items-center justify-center p-6 bg-gradient-to-br from-[#2B0B16] via-[#17060C] to-[#0E0306]">
-                        {brandConfig.brandLogoUrl ? (
-                          <SafeUrlImage
-                            src={brandConfig.brandLogoUrl}
-                            alt={brandConfig.brandName}
-                            fallbackLabel={brandConfig.brandName}
-                            className="w-20 h-20 sm:w-28 sm:h-28 rounded-2xl object-cover border border-rose-400/30 shadow-xl"
-                          />
+                {/* Kanan: MOCKUP HP MIRING INTERAKTIF (LAYAR GAMBAR BISA DIGANTI DI ADMIN) */}
+                <div className="lg:col-span-6 flex justify-center relative py-4">
+                  {/* Cahaya Latar Burgundy */}
+                  <div className="pointer-events-none absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-gradient-to-tr from-[#590D22] to-[#BE123C]/45 blur-3xl opacity-75" />
+
+                  <div
+                    onMouseMove={handlePhoneMouseMove}
+                    onMouseLeave={handlePhoneMouseLeave}
+                    style={{
+                      transform: `perspective(1000px) rotateX(${phoneTilt.rx}deg) rotateY(${phoneTilt.ry}deg) rotateZ(-2.5deg)`
+                    }}
+                    className="relative w-[275px] sm:w-[310px] rounded-[42px] p-3 bg-gradient-to-b from-[#3E1321] via-[#1C070E] to-[#0D0306] border border-rose-300/30 shadow-[0_32px_90px_rgba(0,0,0,0.9)] transition-transform duration-300 ease-out"
+                  >
+                    {/* Layar HP */}
+                    <div className="rounded-[32px] bg-[#12060A] overflow-hidden border border-rose-200/15 flex flex-col">
+                      {/* Status Bar & Kamera Depan */}
+                      <div className="px-5 pt-3.5 pb-2.5 flex items-center justify-between bg-[#14060B]">
+                        <span className="text-[11px] font-semibold text-rose-200/80">
+                          {brandConfig.brandName}
+                        </span>
+                        <div className="w-16 h-3.5 rounded-lg bg-black border border-rose-200/10" />
+                        <span className="text-[11px] font-semibold text-rose-300">
+                          Offline
+                        </span>
+                      </div>
+
+                      {/* AREA LAYAR GAMBAR UTAMA (DIKONTROL DARI ADMIN: FOTO KUSTOM / LOGO BRAND / PREVIEW APLIKASI) */}
+                      <div className="relative mx-3 rounded-2xl overflow-hidden bg-[#1D0910] border border-rose-300/15 aspect-[4/5]">
+                        {brandConfig.sec2PhoneMode === "brand_logo" ? (
+                          <div className="w-full h-full flex flex-col items-center justify-center p-6 bg-gradient-to-br from-[#2F0B17] via-[#18060C] to-[#0D0306] text-center">
+                            {brandConfig.brandLogoUrl ? (
+                              <SafeUrlImage
+                                src={brandConfig.brandLogoUrl}
+                                alt={brandConfig.brandName}
+                                fallbackLabel={brandConfig.brandName}
+                                className="w-24 h-24 rounded-2xl object-cover border border-rose-400/30 shadow-2xl"
+                              />
+                            ) : (
+                              <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-rose-600 to-[#590D22] flex items-center justify-center border border-rose-400/30 shadow-2xl">
+                                <span className="font-display font-extrabold text-4xl text-white">
+                                  BP
+                                </span>
+                              </div>
+                            )}
+                            <div className="mt-4 font-display font-extrabold text-lg text-white">
+                              {brandConfig.brandName}
+                            </div>
+                            <p className="mt-1 text-xs text-rose-200/75 leading-relaxed">
+                              {brandConfig.sec2PhoneCaption || "Aplikasi Kasir 100% Offline"}
+                            </p>
+                          </div>
                         ) : (
-                          <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-rose-600 to-[#590D22] flex items-center justify-center border border-rose-400/30 shadow-xl">
-                            <span className="font-display font-extrabold text-3xl sm:text-4xl text-white">
-                              BP
-                            </span>
+                          <div className="relative w-full h-full group">
+                            <SafeUrlImage
+                              src={phoneScreenImage}
+                              alt={brandConfig.sec2PhoneCaption || brandConfig.brandName}
+                              fallbackLabel={brandConfig.brandName}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                            />
+                            <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#0D0306] via-[#0D0306]/75 to-transparent">
+                              <div className="text-xs font-bold text-white">
+                                {brandConfig.sec2PhoneMode === "app_preview" && activePhoneApp
+                                  ? activePhoneApp.name
+                                  : brandConfig.sec2PhoneCaption || brandConfig.brandName}
+                              </div>
+                              <div className="text-[11px] text-rose-200/80 mt-0.5">
+                                {activePhoneApp
+                                  ? `${activePhoneApp.version} • ${activePhoneApp.fileSize}`
+                                  : "100% Offline Android"}
+                              </div>
+                            </div>
                           </div>
                         )}
-                        <div className="mt-3 font-display font-bold text-sm sm:text-lg text-white">
-                          {brandConfig.brandName}
-                        </div>
-                        <div className="text-[11px] text-rose-200/70 text-center mt-0.5">
-                          {brandConfig.badgeText}
-                        </div>
                       </div>
-                    ) : (
-                      <div className="aspect-[16/10] w-full bg-[#1C080F] relative">
-                        <SafeUrlImage
-                          src={section2DisplayImage}
-                          alt={brandConfig.brandName}
-                          fallbackLabel={brandConfig.brandName}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
 
-              {/* KATALOG APLIKASI */}
-              <div className="pt-6 sm:pt-8 border-t border-rose-200/10">
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5 sm:mb-8">
-                  <div>
-                    <div className="text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-rose-400 mb-1">
-                      {brandConfig.catalogEyebrow}
+                      {/* Baris Aksi Bawah di Layar HP */}
+                      <div className="p-3.5 space-y-2.5 bg-[#12060A]">
+                        {activePhoneApp && (
+                          <button
+                            type="button"
+                            onClick={() => handleDownloadApp(activePhoneApp)}
+                            className="w-full py-2.5 px-3 rounded-xl bg-[#FAF5F6] hover:bg-rose-100 text-[#140509] font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                          >
+                            <Icon name="download" className="w-3.5 h-3.5" />
+                            <span>Unduh APK ({activePhoneApp.fileSize})</span>
+                          </button>
+                        )}
+                        <div className="w-24 h-1 mx-auto rounded-sm bg-rose-200/20" />
+                      </div>
                     </div>
-                    <h3 className="text-lg sm:text-2xl lg:text-3xl font-bold tracking-tight text-[#FAF5F6]">
-                      {brandConfig.catalogTitle}
-                    </h3>
-                  </div>
-
-                  <div className="relative w-full sm:w-60">
-                    <Icon
-                      name="search"
-                      className="w-3.5 h-3.5 text-rose-300/50 absolute left-3 top-1/2 -translate-y-1/2"
-                    />
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Cari jenis usaha..."
-                      className="pl-8 pr-3.5 py-2 rounded-full bg-[#16070C] border border-rose-200/15 text-xs text-white placeholder-rose-200/40 focus:outline-none focus:border-rose-400/60 w-full"
-                    />
                   </div>
                 </div>
-
-                {filteredApps.length === 0 ? (
-                  <div className="rounded-xl sm:rounded-2xl bg-[#14070B] border border-rose-200/10 p-6 text-center">
-                    <p className="text-rose-200/75 text-xs">
-                      Tidak ada aplikasi yang sesuai dengan pencarian Anda.
-                    </p>
-                    <button
-                      onClick={() => setSearchQuery("")}
-                      className="mt-2.5 px-3.5 py-1.5 rounded-full bg-rose-600/20 border border-rose-400/30 text-rose-200 text-xs font-semibold cursor-pointer"
-                    >
-                      Tampilkan Semua
-                    </button>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5">
-                    {filteredApps.map((item) => {
-                      const photos =
-                        Array.isArray(item.galleryUrls) && item.galleryUrls.length > 0
-                          ? item.galleryUrls
-                          : item.iconUrl
-                          ? [item.iconUrl]
-                          : [];
-                      const activeSlide =
-                        (cardPhotoIndexes[item.id] || 0) % Math.max(photos.length, 1);
-                      const currentPhoto = photos[activeSlide] || "";
-
-                      return (
-                        <article
-                          key={item.id}
-                          className="group rounded-xl sm:rounded-2xl bg-gradient-to-b from-[#1B080F] to-[#110509] border border-rose-200/10 hover:border-rose-400/40 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-rose-950/60"
-                        >
-                          <div>
-                            {/* Multi-Photo Carousel */}
-                            <div
-                              onClick={() => openAppDetail(item, activeSlide)}
-                              className="relative h-36 sm:h-44 w-full overflow-hidden bg-[#1E0A11] cursor-pointer"
-                            >
-                              <SafeUrlImage
-                                src={currentPhoto}
-                                alt={`${item.name} foto ${activeSlide + 1}`}
-                                fallbackLabel={item.name}
-                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                              />
-                              <div className="absolute inset-0 bg-gradient-to-t from-[#18070D] via-transparent to-black/35" />
-
-                              <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between">
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/65 backdrop-blur-md border border-white/10 text-[10px] font-semibold text-rose-100">
-                                  <Icon name="smartphone" className="w-2.5 h-2.5 text-rose-400" />
-                                  {item.platform}
-                                </span>
-
-                                <span className="px-2 py-0.5 rounded-full bg-rose-600/90 text-white text-[10px] font-bold shadow">
-                                  {item.version}
-                                </span>
-                              </div>
-
-                              {photos.length > 1 && (
-                                <>
-                                  <button
-                                    type="button"
-                                    onClick={(e) => cycleCardPhoto(e, item.id, photos.length, -1)}
-                                    aria-label="Foto Sebelumnya"
-                                    className="absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/60 hover:bg-rose-600 text-white flex items-center justify-center opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-all cursor-pointer"
-                                  >
-                                    <Icon name="chevronLeft" className="w-3 h-3" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={(e) => cycleCardPhoto(e, item.id, photos.length, 1)}
-                                    aria-label="Foto Berikutnya"
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/60 hover:bg-rose-600 text-white flex items-center justify-center opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-all cursor-pointer"
-                                  >
-                                    <Icon name="chevronRight" className="w-3 h-3" />
-                                  </button>
-
-                                  <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/55">
-                                    {photos.map((_, idx) => (
-                                      <span
-                                        key={idx}
-                                        className={`h-1 rounded-full transition-all ${
-                                          idx === activeSlide ? "w-3 bg-rose-400" : "w-1 bg-white/40"
-                                        }`}
-                                      />
-                                    ))}
-                                  </div>
-                                </>
-                              )}
-                            </div>
-
-                            {/* Card Info */}
-                            <div className="p-3.5 sm:p-4">
-                              <div className="flex items-start gap-2.5">
-                                <SafeUrlImage
-                                  src={item.iconUrl}
-                                  alt={item.name}
-                                  fallbackLabel={item.name}
-                                  className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl object-cover shrink-0 border border-rose-300/20 shadow-md"
-                                />
-                                <div className="min-w-0">
-                                  <h4 className="text-sm sm:text-base font-bold text-[#FAF5F6] truncate group-hover:text-rose-200 transition-colors">
-                                    {item.name}
-                                  </h4>
-                                  <p className="text-[11px] text-[#C4A8B0] line-clamp-2 mt-0.5 leading-relaxed">
-                                    {item.tagline}
-                                  </p>
-                                </div>
-                              </div>
-
-                              <div className="mt-3 pt-2.5 border-t border-rose-200/10 flex items-center justify-between text-[11px] text-rose-200/70">
-                                <span>{item.fileSize}</span>
-                                <span className="inline-flex items-center gap-1 font-medium text-rose-200">
-                                  <Icon name="download" className="w-3 h-3 text-rose-400" />
-                                  {(item.downloads || 0).toLocaleString()}x
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="px-3.5 sm:px-4 pb-3.5 sm:pb-4 flex items-center gap-2">
-                            <button
-                              onClick={() => handleDownloadApp(item)}
-                              className="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-[#9F1239] to-[#E11D48] hover:from-[#BE123C] hover:to-[#F43F5E] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md transition-all active:scale-95 cursor-pointer"
-                            >
-                              <Icon name="download" className="w-3.5 h-3.5" />
-                              <span>Unduh</span>
-                            </button>
-
-                            <button
-                              onClick={() => openAppDetail(item, 0)}
-                              className="py-2 px-2.5 rounded-xl bg-[#240B14] hover:bg-[#33101C] border border-rose-200/15 text-rose-200 text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
-                            >
-                              <Icon name="eye" className="w-3.5 h-3.5" />
-                              <span>Detail</span>
-                            </button>
-                          </div>
-                        </article>
-                      );
-                    })}
-                  </div>
-                )}
               </div>
-            </div>
+            </RevealBlock>
+          </section>
+
+          {/* ================================================================
+              KATALOG APLIKASI BRO POS
+          ================================================================ */}
+          <section id="aplikasi" className="relative z-10 py-14 sm:py-20 bg-[#0A0406]">
+            <RevealBlock className="max-w-7xl mx-auto px-5 sm:px-8">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10 pb-6 border-b border-rose-200/10">
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-widest text-rose-400 mb-2">
+                    {brandConfig.catalogEyebrow}
+                  </div>
+                  <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#FAF5F6]">
+                    {brandConfig.catalogTitle}
+                  </h3>
+                </div>
+
+                {/* Kotak Pencarian Sudut Halus (Tanpa Pill) */}
+                <div className="relative w-full sm:w-64">
+                  <Icon
+                    name="search"
+                    className="w-4 h-4 text-rose-300/50 absolute left-3.5 top-1/2 -translate-y-1/2"
+                  />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Cari jenis usaha..."
+                    className="pl-10 pr-4 py-2.5 rounded-xl bg-[#16070C] border border-rose-200/15 text-sm text-white placeholder-rose-200/40 focus:outline-none focus:border-rose-400/60 w-full"
+                  />
+                </div>
+              </div>
+
+              {filteredApps.length === 0 ? (
+                <div className="rounded-2xl bg-[#14070B] border border-rose-200/10 p-10 text-center">
+                  <p className="text-rose-200/75 text-sm">
+                    Tidak ada aplikasi yang sesuai dengan pencarian Anda.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    className="mt-4 px-5 py-2.5 rounded-xl bg-rose-600/20 border border-rose-400/30 text-rose-200 text-xs font-semibold cursor-pointer"
+                  >
+                    Tampilkan Semua
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {filteredApps.map((item) => {
+                    const photos =
+                      Array.isArray(item.galleryUrls) && item.galleryUrls.length > 0
+                        ? item.galleryUrls
+                        : item.iconUrl
+                        ? [item.iconUrl]
+                        : [];
+                    const activeSlide =
+                      (cardPhotoIndexes[item.id] || 0) % Math.max(photos.length, 1);
+                    const currentPhoto = photos[activeSlide] || "";
+
+                    return (
+                      <article
+                        key={item.id}
+                        className="group rounded-2xl bg-gradient-to-b from-[#1B080F] to-[#110509] border border-rose-200/12 hover:border-rose-400/45 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-rose-950/60"
+                      >
+                        <div>
+                          {/* Galeri Multi-Foto Proporsional (Aspek 16:10, Tidak Gepeng) */}
+                          <div
+                            onClick={() => openAppDetail(item, activeSlide)}
+                            className="relative aspect-[16/10] w-full overflow-hidden bg-[#1E0A11] cursor-pointer"
+                          >
+                            <SafeUrlImage
+                              src={currentPhoto}
+                              alt={`${item.name} foto ${activeSlide + 1}`}
+                              fallbackLabel={item.name}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-[#18070D] via-transparent to-black/30" />
+
+                            {/* Label Sudut Rapi (Tanpa Pill) */}
+                            <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-black/70 backdrop-blur-md border border-white/10 text-[11px] font-semibold text-rose-100">
+                                <Icon name="smartphone" className="w-3 h-3 text-rose-400" />
+                                {item.platform}
+                              </span>
+
+                              <span className="px-2.5 py-1 rounded-md bg-rose-600/95 text-white text-[11px] font-bold shadow">
+                                {item.version}
+                              </span>
+                            </div>
+
+                            {photos.length > 1 && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={(e) => cycleCardPhoto(e, item.id, photos.length, -1)}
+                                  aria-label="Foto Sebelumnya"
+                                  className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-black/65 hover:bg-rose-600 text-white flex items-center justify-center opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-all cursor-pointer"
+                                >
+                                  <Icon name="chevronLeft" className="w-4 h-4" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => cycleCardPhoto(e, item.id, photos.length, 1)}
+                                  aria-label="Foto Berikutnya"
+                                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-black/65 hover:bg-rose-600 text-white flex items-center justify-center opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-all cursor-pointer"
+                                >
+                                  <Icon name="chevronRight" className="w-4 h-4" />
+                                </button>
+
+                                <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-black/60">
+                                  {photos.map((_, idx) => (
+                                    <span
+                                      key={idx}
+                                      className={`h-1 rounded-sm transition-all ${
+                                        idx === activeSlide ? "w-4 bg-rose-400" : "w-1.5 bg-white/40"
+                                      }`}
+                                    />
+                                  ))}
+                                </div>
+                              </>
+                            )}
+                          </div>
+
+                          {/* Informasi Kartu */}
+                          <div className="p-5">
+                            <div className="flex items-start gap-3">
+                              <SafeUrlImage
+                                src={item.iconUrl}
+                                alt={item.name}
+                                fallbackLabel={item.name}
+                                className="w-11 h-11 rounded-xl object-cover shrink-0 border border-rose-300/20 shadow-md"
+                              />
+                              <div className="min-w-0">
+                                <h4 className="text-base font-bold text-[#FAF5F6] truncate group-hover:text-rose-200 transition-colors">
+                                  {item.name}
+                                </h4>
+                                <p className="text-xs text-[#C4A8B0] line-clamp-2 mt-1 leading-relaxed">
+                                  {item.tagline}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="mt-4 pt-3 border-t border-rose-200/10 flex items-center justify-between text-xs text-rose-200/75">
+                              <span>Ukuran: {item.fileSize}</span>
+                              <span className="inline-flex items-center gap-1.5 font-medium text-rose-200">
+                                <Icon name="download" className="w-3.5 h-3.5 text-rose-400" />
+                                {(item.downloads || 0).toLocaleString()}x
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="px-5 pb-5 flex items-center gap-2.5">
+                          <button
+                            type="button"
+                            onClick={() => handleDownloadApp(item)}
+                            className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#9F1239] to-[#E11D48] hover:from-[#BE123C] hover:to-[#F43F5E] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-all active:scale-95 cursor-pointer"
+                          >
+                            <Icon name="download" className="w-4 h-4" />
+                            <span>Unduh</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => openAppDetail(item, 0)}
+                            className="py-2.5 px-3.5 rounded-xl bg-[#240B14] hover:bg-[#33101C] border border-rose-200/15 text-rose-200 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                          >
+                            <Icon name="eye" className="w-4 h-4" />
+                            <span>Detail</span>
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </RevealBlock>
           </section>
 
           {/* ================================================================
               SECTION 03: PRICE LIST (1 BULAN, 3 BULAN, 6 BULAN & LIFETIME)
           ================================================================ */}
-          <section id="harga" className="relative z-10 bg-[#12060A] border-t border-rose-200/10 py-10 sm:py-20">
-            <div className="max-w-7xl mx-auto px-3.5 sm:px-8">
-              <div className="text-center max-w-xl mx-auto">
-                <div className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-semibold tracking-widest text-rose-300/80 mb-2">
+          <section
+            id="harga"
+            className="relative z-10 bg-gradient-to-b from-[#12060A] to-[#0E0407] border-t border-rose-200/10 py-16 sm:py-24 lg:py-28"
+          >
+            <RevealBlock className="max-w-7xl mx-auto px-5 sm:px-8">
+              <div className="text-center max-w-2xl mx-auto">
+                <div className="inline-flex items-center gap-3 text-xs font-semibold tracking-widest text-rose-300/85 mb-3">
                   <span>03</span>
-                  <span className="w-5 sm:w-8 h-px bg-rose-400/40" />
+                  <span className="w-8 h-px bg-rose-400/45" />
                   <span>{brandConfig.sec3Tag}</span>
                 </div>
 
-                <h2 className="text-lg sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#FAF5F6]">
+                <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-[1.25] text-[#FAF5F6]">
                   {brandConfig.sec3Title}
                 </h2>
 
-                <p className="mt-2 text-xs sm:text-sm text-[#C4A8B0] leading-relaxed">
+                <p className="mt-3 text-sm sm:text-base text-[#C4A8B0] leading-relaxed">
                   {brandConfig.sec3Desc}
                 </p>
               </div>
 
               {/* Grid 4 Paket: 1 Bulan, 3 Bulan, 6 Bulan, Lifetime */}
-              <div className="mt-7 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 items-stretch">
+              <div className="mt-10 sm:mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
                 {pricingPlans.map((plan) => {
                   const displayPrice = plan.price || plan.monthlyPrice || "Rp 35.000";
                   const displayPeriod = plan.period || plan.monthlyPeriod || "/ 1 bulan";
@@ -1725,53 +2026,51 @@
                   return (
                     <div
                       key={plan.id}
-                      className={`rounded-xl sm:rounded-2xl p-4 sm:p-5 flex flex-col justify-between transition-all relative ${
+                      className={`rounded-2xl p-5 sm:p-6 flex flex-col justify-between transition-all relative ${
                         plan.highlighted
-                          ? "bg-gradient-to-b from-[#330E1A] via-[#210811] to-[#140509] border-2 border-rose-500 shadow-xl shadow-rose-950/80"
-                          : "bg-[#18070D] border border-rose-200/15 hover:border-rose-400/35"
+                          ? "bg-gradient-to-b from-[#330E1A] via-[#210811] to-[#140509] border-2 border-rose-500 shadow-2xl shadow-rose-950/80"
+                          : "bg-[#18070D] border border-rose-200/15 hover:border-rose-400/40"
                       }`}
                     >
                       {plan.badge && (
-                        <div className="absolute -top-2.5 right-3.5 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-rose-500 to-rose-700 text-white text-[10px] font-bold shadow">
+                        <div className="absolute -top-3 right-4 px-3 py-1 rounded-md bg-gradient-to-r from-rose-500 to-rose-700 text-white text-[11px] font-bold shadow">
                           {plan.badge}
                         </div>
                       )}
 
                       <div>
-                        <h3 className="text-base sm:text-lg font-bold text-white">{plan.name}</h3>
-                        <p className="text-[11px] text-[#C4A8B0] mt-1 leading-relaxed">
+                        <h3 className="text-lg font-bold text-white">{plan.name}</h3>
+                        <p className="text-xs text-[#C4A8B0] mt-1.5 leading-relaxed">
                           {plan.subtitle}
                         </p>
 
-                        <div className="mt-3.5 pb-3.5 border-b border-rose-200/10">
-                          <div className="font-display text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+                        <div className="mt-5 pb-4 border-b border-rose-200/10">
+                          <div className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
                             {displayPrice}
                           </div>
-                          <div className="text-[11px] text-rose-200/75 mt-0.5">
-                            {displayPeriod}
-                          </div>
+                          <div className="text-xs text-rose-200/75 mt-1">{displayPeriod}</div>
                         </div>
 
                         {/* BLOK SPESIAL FITUR */}
                         {plan.specialFeatureDesc && (
-                          <div className="mt-3.5 p-2.5 sm:p-3 rounded-xl bg-gradient-to-r from-rose-500/15 to-amber-500/10 border border-rose-400/30">
-                            <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-300">
-                              <Icon name="sparkles" className="w-3 h-3 text-amber-300 shrink-0" />
+                          <div className="mt-4 p-3.5 rounded-xl bg-gradient-to-r from-rose-500/15 to-amber-500/10 border border-rose-400/30">
+                            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-200">
+                              <Icon name="sparkles" className="w-3.5 h-3.5 text-amber-200 shrink-0" />
                               <span>{plan.specialFeatureTitle || "Spesial Fitur"}</span>
                             </div>
-                            <p className="mt-1 text-[11px] text-rose-100/90 leading-relaxed">
+                            <p className="mt-1.5 text-xs text-rose-100/90 leading-relaxed">
                               {plan.specialFeatureDesc}
                             </p>
                           </div>
                         )}
 
-                        <ul className="mt-3.5 space-y-2">
+                        <ul className="mt-4 space-y-2.5">
                           {(plan.features || []).map((feat, i) => (
                             <li
                               key={i}
-                              className="flex items-start gap-2 text-[11px] text-rose-100/90 leading-relaxed"
+                              className="flex items-start gap-2.5 text-xs text-rose-100/90 leading-relaxed"
                             >
-                              <span className="w-3.5 h-3.5 rounded-full bg-rose-500/20 text-rose-300 flex items-center justify-center shrink-0 mt-0.5">
+                              <span className="w-4 h-4 rounded bg-rose-500/20 text-rose-300 flex items-center justify-center shrink-0 mt-0.5">
                                 <Icon name="check" className="w-2.5 h-2.5" />
                               </span>
                               <span>{feat}</span>
@@ -1780,18 +2079,18 @@
                         </ul>
                       </div>
 
-                      <div className="mt-5 pt-2 space-y-1.5">
+                      <div className="mt-6 pt-3 space-y-2">
                         <a
                           href={buildWhatsAppLink(waOrderMsg)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className={`w-full py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 ${
+                          className={`w-full py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-95 ${
                             plan.highlighted
                               ? "bg-gradient-to-r from-rose-500 to-[#BE123C] hover:from-rose-400 hover:to-[#E11D48] text-white shadow-lg shadow-rose-950"
                               : "bg-[#FAF5F6] hover:bg-rose-100 text-[#140509]"
                           }`}
                         >
-                          <WhatsAppIcon className="w-3.5 h-3.5" />
+                          <WhatsAppIcon className="w-4 h-4" />
                           <span>{plan.ctaText || "Pesan Paket Ini"}</span>
                         </a>
 
@@ -1799,9 +2098,9 @@
                           href={buildTelegramLink()}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="w-full py-1.5 px-3 rounded-lg bg-white/5 hover:bg-white/10 text-rose-200 text-[10px] font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                          className="w-full py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 text-rose-200 text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
                         >
-                          <TelegramIcon className="w-3 h-3 text-rose-300" />
+                          <TelegramIcon className="w-3.5 h-3.5 text-rose-300" />
                           <span>Pesan via Telegram</span>
                         </a>
                       </div>
@@ -1809,49 +2108,49 @@
                   );
                 })}
               </div>
-            </div>
+            </RevealBlock>
           </section>
 
           {/* ================================================================
               SECTION 04: KONTAK ADMIN (SERAGAM TEMA BURGUNDY)
           ================================================================ */}
-          <section id="kontak" className="relative z-10 py-10 sm:py-16 border-t border-rose-200/10">
-            <div className="max-w-7xl mx-auto px-3.5 sm:px-8">
-              <div className="rounded-xl sm:rounded-3xl bg-gradient-to-br from-[#260913] via-[#17060C] to-[#0F0407] border border-rose-400/20 p-4 sm:p-8 shadow-2xl">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-center">
+          <section id="kontak" className="relative z-10 py-16 sm:py-20 bg-[#0A0406]">
+            <RevealBlock className="max-w-7xl mx-auto px-5 sm:px-8">
+              <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#260913] via-[#17060C] to-[#0F0407] border border-rose-400/20 p-6 sm:p-10 shadow-2xl">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                   <div className="lg:col-span-7">
-                    <div className="text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-rose-400 mb-1.5">
+                    <div className="text-xs font-semibold uppercase tracking-widest text-rose-400 mb-2">
                       {brandConfig.sec4Tag}
                     </div>
-                    <h2 className="text-lg sm:text-2xl lg:text-3xl font-bold text-white tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">
                       {brandConfig.sec4Title}
                     </h2>
-                    <p className="mt-2 text-xs sm:text-sm text-[#C4A8B0] max-w-xl leading-relaxed">
+                    <p className="mt-3 text-sm sm:text-base text-[#C4A8B0] max-w-xl leading-relaxed">
                       {brandConfig.sec4Desc}
                     </p>
 
-                    <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] sm:text-xs text-rose-100/85">
-                      <div className="flex items-start gap-2">
-                        <Icon name="clock" className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />
+                    <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-rose-100/85">
+                      <div className="flex items-start gap-2.5">
+                        <Icon name="clock" className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
                         <span>{brandConfig.operationalHours}</span>
                       </div>
-                      <div className="flex items-start gap-2">
-                        <Icon name="mail" className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />
+                      <div className="flex items-start gap-2.5">
+                        <Icon name="mail" className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
                         <span>{brandConfig.supportEmail}</span>
                       </div>
-                      <div className="flex items-start gap-2 sm:col-span-2">
-                        <Icon name="mapPin" className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />
+                      <div className="flex items-start gap-2.5 sm:col-span-2">
+                        <Icon name="mapPin" className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
                         <span>{brandConfig.officeAddress}</span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="lg:col-span-5 flex flex-col gap-2">
+                  <div className="lg:col-span-5 flex flex-col gap-3">
                     <a
                       href={buildWhatsAppLink()}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full py-2.5 sm:py-3 px-4 rounded-xl bg-gradient-to-r from-[#9F1239] to-[#BE123C] hover:from-[#BE123C] hover:to-[#E11D48] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-rose-950/70 transition-all active:scale-95"
+                      className="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-[#9F1239] to-[#BE123C] hover:from-[#BE123C] hover:to-[#E11D48] text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-lg shadow-rose-950/70 transition-all active:scale-95"
                     >
                       <WhatsAppIcon className="w-4 h-4" />
                       <span>Chat Admin WhatsApp</span>
@@ -1861,7 +2160,7 @@
                       href={buildTelegramLink()}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full py-2.5 sm:py-3 px-4 rounded-xl bg-[#240B14] hover:bg-[#33101C] border border-rose-400/30 text-rose-100 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all active:scale-95"
+                      className="w-full py-3.5 px-5 rounded-xl bg-[#240B14] hover:bg-[#33101C] border border-rose-400/30 text-rose-100 font-bold text-sm flex items-center justify-center gap-2.5 transition-all active:scale-95"
                     >
                       <TelegramIcon className="w-4 h-4 text-rose-300" />
                       <span>Chat Admin Telegram</span>
@@ -1869,39 +2168,39 @@
                   </div>
                 </div>
               </div>
-            </div>
+            </RevealBlock>
           </section>
 
           {/* ================================================================
               FOOTER
           ================================================================ */}
-          <footer className="relative z-10 bg-[#080305] border-t border-rose-200/10 py-6 sm:py-8">
-            <div className="max-w-7xl mx-auto px-3.5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <footer className="relative z-10 bg-[#080305] border-t border-rose-200/10 py-8 sm:py-10">
+            <div className="max-w-7xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div
                 onClick={handleSecretTap}
-                className="flex items-center gap-2 cursor-pointer select-none"
+                className="flex items-center gap-2.5 cursor-pointer select-none"
               >
                 {brandConfig.brandLogoUrl ? (
                   <SafeUrlImage
                     src={brandConfig.brandLogoUrl}
                     alt={brandConfig.brandName}
                     fallbackLabel={brandConfig.brandName}
-                    className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg object-cover border border-rose-400/25"
+                    className="w-7 h-7 rounded-lg object-cover border border-rose-400/25"
                   />
                 ) : (
-                  <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-rose-700 flex items-center justify-center font-display font-extrabold text-white text-xs">
+                  <div className="w-7 h-7 rounded-lg bg-rose-700 flex items-center justify-center font-display font-extrabold text-white text-xs">
                     BP
                   </div>
                 )}
                 <div>
-                  <div className="font-bold text-xs text-white">{brandConfig.brandName}</div>
-                  <div className="text-[10px] text-rose-200/55">
+                  <div className="font-bold text-sm text-white">{brandConfig.brandName}</div>
+                  <div className="text-xs text-rose-200/55">
                     © {new Date().getFullYear()} {brandConfig.brandName}. Aplikasi Kasir Offline UMKM.
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-4 text-[11px] text-rose-200/75">
+              <div className="flex items-center gap-5 text-xs text-rose-200/75">
                 <a href="#aplikasi" className="hover:text-white">
                   Aplikasi
                 </a>
@@ -1913,11 +2212,83 @@
                 </a>
                 <a href="#top" className="hover:text-white inline-flex items-center gap-1">
                   <span>Ke atas</span>
-                  <Icon name="arrowUp" className="w-3 h-3" />
+                  <Icon name="arrowUp" className="w-3.5 h-3.5" />
                 </a>
               </div>
             </div>
           </footer>
+
+          {/* ================================================================
+              MODAL DEMO / PLAY SHOWREEL INTERAKTIF
+          ================================================================ */}
+          {showreelModalOpen && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+              <div className="w-full max-w-lg rounded-2xl bg-[#16070C] border border-rose-400/30 p-6 sm:p-8 shadow-2xl relative">
+                <button
+                  type="button"
+                  onClick={() => setShowreelModalOpen(false)}
+                  aria-label="Tutup"
+                  className="absolute top-4 right-4 w-8 h-8 rounded-lg bg-white/5 hover:bg-rose-600 text-white flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <Icon name="x" className="w-4 h-4" />
+                </button>
+
+                <div className="text-xs font-bold uppercase tracking-widest text-rose-400 mb-2">
+                  {brandConfig.brandName}
+                </div>
+                <h3 className="text-xl sm:text-2xl font-extrabold text-white leading-snug">
+                  {brandConfig.showreelTitle || "Cara Kerja BRO POS Offline"}
+                </h3>
+                <p className="mt-3 text-sm text-[#C4A8B0] leading-relaxed">
+                  {brandConfig.showreelDesc}
+                </p>
+
+                <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                  <div className="p-3 rounded-xl bg-[#210A12] border border-rose-200/10">
+                    <div className="font-bold text-white">1. Pilih Aplikasi</div>
+                    <div className="text-rose-200/70 mt-1">Sesuai jenis usaha Anda</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-[#210A12] border border-rose-200/10">
+                    <div className="font-bold text-white">2. Instal di Android</div>
+                    <div className="text-rose-200/70 mt-1">Langsung jalan offline</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-[#210A12] border border-rose-200/10">
+                    <div className="font-bold text-white">3. Aktivasi Kode</div>
+                    <div className="text-rose-200/70 mt-1">1, 3, 6 bulan / Lifetime</div>
+                  </div>
+                </div>
+
+                <div className="mt-6 flex flex-col sm:flex-row gap-2.5">
+                  {brandConfig.showreelVideoUrl ? (
+                    <a
+                      href={brandConfig.showreelVideoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-[#9F1239] text-white font-bold text-sm text-center hover:from-rose-500 hover:to-[#BE123C]"
+                    >
+                      Tonton Video Demo
+                    </a>
+                  ) : (
+                    <a
+                      href="#aplikasi"
+                      onClick={() => setShowreelModalOpen(false)}
+                      className="flex-1 py-3 px-4 rounded-xl bg-[#FAF5F6] text-[#140509] font-bold text-sm text-center hover:bg-rose-100"
+                    >
+                      Lihat Katalog Aplikasi
+                    </a>
+                  )}
+                  <a
+                    href={buildWhatsAppLink()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="py-3 px-4 rounded-xl bg-[#240B14] border border-rose-400/25 text-rose-100 font-semibold text-sm text-center hover:bg-[#33101C]"
+                  >
+                    Tanya Admin
+                  </a>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* ================================================================
               MODAL DETAIL APLIKASI, GALERI MULTI-FOTO & CHANGELOG
@@ -1935,7 +2306,7 @@
             return (
               <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md">
                 <div className="w-full max-w-xl max-h-[92vh] rounded-2xl bg-[#16070C] border border-rose-400/25 overflow-hidden shadow-2xl flex flex-col">
-                  <div className="relative h-44 sm:h-60 bg-[#240B14] shrink-0">
+                  <div className="relative aspect-[16/10] bg-[#240B14] shrink-0">
                     <SafeUrlImage
                       src={activePhoto}
                       alt={`${detailModalApp.name} preview ${safeIdx + 1}`}
@@ -1945,46 +2316,50 @@
                     <div className="absolute inset-0 bg-gradient-to-t from-[#16070C] via-transparent to-black/40" />
 
                     <button
+                      type="button"
                       onClick={() => setDetailModalApp(null)}
                       aria-label="Tutup"
-                      className="absolute top-3 right-3 w-7 h-7 rounded-full bg-black/65 text-white hover:bg-rose-600 flex items-center justify-center transition-colors cursor-pointer"
+                      className="absolute top-3 right-3 w-8 h-8 rounded-lg bg-black/70 text-white hover:bg-rose-600 flex items-center justify-center transition-colors cursor-pointer"
                     >
-                      <Icon name="x" className="w-3.5 h-3.5" />
+                      <Icon name="x" className="w-4 h-4" />
                     </button>
 
                     {photos.length > 1 && (
                       <>
                         <button
+                          type="button"
                           onClick={() =>
                             setActiveGalleryIdx((safeIdx - 1 + photos.length) % photos.length)
                           }
-                          className="absolute left-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/65 hover:bg-rose-600 text-white flex items-center justify-center cursor-pointer"
+                          className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-black/70 hover:bg-rose-600 text-white flex items-center justify-center cursor-pointer"
                         >
-                          <Icon name="chevronLeft" className="w-3.5 h-3.5" />
+                          <Icon name="chevronLeft" className="w-4 h-4" />
                         </button>
                         <button
+                          type="button"
                           onClick={() => setActiveGalleryIdx((safeIdx + 1) % photos.length)}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/65 hover:bg-rose-600 text-white flex items-center justify-center cursor-pointer"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-black/70 hover:bg-rose-600 text-white flex items-center justify-center cursor-pointer"
                         >
-                          <Icon name="chevronRight" className="w-3.5 h-3.5" />
+                          <Icon name="chevronRight" className="w-4 h-4" />
                         </button>
-                        <div className="absolute bottom-2 right-3 px-2 py-0.5 rounded-full bg-black/65 text-[10px] font-semibold text-white">
+                        <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-md bg-black/70 text-[11px] font-semibold text-white">
                           Foto {safeIdx + 1} / {photos.length}
                         </div>
                       </>
                     )}
                   </div>
 
-                  <div className="p-4 sm:p-6 overflow-y-auto space-y-4">
+                  <div className="p-5 sm:p-6 overflow-y-auto space-y-4">
                     {photos.length > 1 && (
-                      <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                      <div className="flex items-center gap-2 overflow-x-auto pb-1">
                         {photos.map((url, idx) => (
                           <button
                             key={idx}
+                            type="button"
                             onClick={() => setActiveGalleryIdx(idx)}
-                            className={`w-12 h-9 rounded-lg overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${
+                            className={`w-14 h-10 rounded-lg overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${
                               idx === safeIdx
-                                ? "border-rose-500 scale-105"
+                                ? "border-rose-500"
                                 : "border-transparent opacity-60 hover:opacity-100"
                             }`}
                           >
@@ -1999,78 +2374,76 @@
                       </div>
                     )}
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3.5">
                       <SafeUrlImage
                         src={detailModalApp.iconUrl}
                         alt={detailModalApp.name}
                         fallbackLabel={detailModalApp.name}
-                        className="w-11 h-11 rounded-xl object-cover border border-rose-300/20 shadow shrink-0"
+                        className="w-12 h-12 rounded-xl object-cover border border-rose-300/20 shadow shrink-0"
                       />
                       <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <h3 className="text-base sm:text-lg font-bold text-white">
-                            {detailModalApp.name}
-                          </h3>
-                          <span className="px-2 py-0.5 rounded-full bg-rose-600 text-[10px] font-bold text-white">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-lg font-bold text-white">{detailModalApp.name}</h3>
+                          <span className="px-2 py-0.5 rounded-md bg-rose-600 text-[11px] font-bold text-white">
                             {detailModalApp.version}
                           </span>
                         </div>
-                        <p className="text-[11px] text-rose-200/75 mt-0.5">
-                          {detailModalApp.tagline}
-                        </p>
+                        <p className="text-xs text-rose-200/75 mt-0.5">{detailModalApp.tagline}</p>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 text-center">
-                      <div className="p-2 rounded-xl bg-[#210A12] border border-rose-200/10">
-                        <div className="text-[10px] text-rose-200/60">Perangkat</div>
-                        <div className="text-xs font-bold text-white mt-0.5">
+                    <div className="grid grid-cols-3 gap-2.5 text-center">
+                      <div className="p-2.5 rounded-xl bg-[#210A12] border border-rose-200/10">
+                        <div className="text-[11px] text-rose-200/60">Perangkat</div>
+                        <div className="text-xs sm:text-sm font-bold text-white mt-0.5">
                           {detailModalApp.platform}
                         </div>
                       </div>
-                      <div className="p-2 rounded-xl bg-[#210A12] border border-rose-200/10">
-                        <div className="text-[10px] text-rose-200/60">Ukuran</div>
-                        <div className="text-xs font-bold text-white mt-0.5">
+                      <div className="p-2.5 rounded-xl bg-[#210A12] border border-rose-200/10">
+                        <div className="text-[11px] text-rose-200/60">Ukuran</div>
+                        <div className="text-xs sm:text-sm font-bold text-white mt-0.5">
                           {detailModalApp.fileSize}
                         </div>
                       </div>
-                      <div className="p-2 rounded-xl bg-[#210A12] border border-rose-200/10">
-                        <div className="text-[10px] text-rose-200/60">Diunduh</div>
-                        <div className="text-xs font-bold text-white mt-0.5">
+                      <div className="p-2.5 rounded-xl bg-[#210A12] border border-rose-200/10">
+                        <div className="text-[11px] text-rose-200/60">Diunduh</div>
+                        <div className="text-xs sm:text-sm font-bold text-white mt-0.5">
                           {(detailModalApp.downloads || 0).toLocaleString()}x
                         </div>
                       </div>
                     </div>
 
                     <div>
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-rose-300/80 mb-1">
+                      <div className="text-xs font-bold uppercase tracking-wider text-rose-300/80 mb-1.5">
                         Tentang Aplikasi Ini
                       </div>
-                      <p className="text-xs text-rose-100/85 leading-relaxed whitespace-pre-line">
+                      <p className="text-xs sm:text-sm text-rose-100/85 leading-relaxed whitespace-pre-line">
                         {detailModalApp.description || detailModalApp.tagline}
                       </p>
                     </div>
 
                     <div>
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-rose-300/80 mb-1">
+                      <div className="text-xs font-bold uppercase tracking-wider text-rose-300/80 mb-1.5">
                         Pembaruan Versi ({detailModalApp.version})
                       </div>
-                      <div className="p-3 rounded-xl bg-[#100408] border border-rose-200/10 text-[11px] text-rose-100/85 leading-relaxed whitespace-pre-line">
+                      <div className="p-3.5 rounded-xl bg-[#100408] border border-rose-200/10 text-xs text-rose-100/85 leading-relaxed whitespace-pre-line">
                         {detailModalApp.changelog || "• Pembaruan stabilitas dan performa."}
                       </div>
                     </div>
 
-                    <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                       <button
+                        type="button"
                         onClick={() => handleDownloadApp(detailModalApp)}
-                        className="flex-1 py-2.5 px-4 rounded-full bg-gradient-to-r from-rose-600 to-[#9F1239] hover:from-rose-500 hover:to-[#BE123C] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg cursor-pointer"
+                        className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-[#9F1239] hover:from-rose-500 hover:to-[#BE123C] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg cursor-pointer"
                       >
-                        <Icon name="download" className="w-3.5 h-3.5" />
+                        <Icon name="download" className="w-4 h-4" />
                         <span>Unduh Sekarang ({detailModalApp.fileSize})</span>
                       </button>
                       <button
+                        type="button"
                         onClick={() => setDetailModalApp(null)}
-                        className="px-4 py-2.5 rounded-full bg-[#240B14] text-rose-100 text-xs font-semibold hover:bg-[#310F1B] cursor-pointer"
+                        className="px-5 py-3 rounded-xl bg-[#240B14] text-rose-100 text-sm font-semibold hover:bg-[#310F1B] cursor-pointer"
                       >
                         Tutup
                       </button>
@@ -2085,68 +2458,69 @@
               MODAL PANEL ADMIN RAHASIA (CTRL+SHIFT+A ATAU KETUK LOGO 5X)
           ================================================================ */}
           {adminOpen && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/90 backdrop-blur-md">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-5 bg-black/90 backdrop-blur-md">
               <div className="w-full max-w-5xl max-h-[94vh] rounded-2xl bg-[#13060A] border border-rose-400/25 shadow-2xl flex flex-col overflow-hidden">
-                <div className="px-3.5 sm:px-5 py-3 bg-[#1C080F] border-b border-rose-200/10 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
+                <div className="px-4 sm:px-6 py-3.5 bg-[#1C080F] border-b border-rose-200/10 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <span
-                      className={`w-2 h-2 rounded-full shrink-0 ${
+                      className={`w-2 h-2 rounded-sm shrink-0 ${
                         dbSynced ? "bg-rose-400 animate-pulse" : "bg-amber-400"
                       }`}
                     />
-                    <span className="font-bold text-xs sm:text-sm text-white truncate">
+                    <span className="font-bold text-sm text-white truncate">
                       Panel Pengelola — {brandConfig.brandName}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex items-center gap-2 shrink-0">
                     {adminUnlocked && (
                       <button
                         type="button"
                         onClick={handleManualSync}
                         disabled={isSyncingNow}
-                        className="px-2.5 py-1 rounded-full bg-rose-600/25 hover:bg-rose-600 border border-rose-400/30 text-rose-100 hover:text-white text-[11px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-rose-600/25 hover:bg-rose-600 border border-rose-400/30 text-rose-100 hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <Icon
                           name="refresh"
-                          className={`w-3 h-3 ${isSyncingNow ? "animate-spin" : ""}`}
+                          className={`w-3.5 h-3.5 ${isSyncingNow ? "animate-spin" : ""}`}
                         />
                         <span>{isSyncingNow ? "Menyinkronkan..." : "Sinkronkan"}</span>
                       </button>
                     )}
 
                     <button
+                      type="button"
                       onClick={() => setAdminOpen(false)}
-                      className="w-7 h-7 rounded-full bg-white/5 hover:bg-rose-600 text-white flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-8 h-8 rounded-lg bg-white/5 hover:bg-rose-600 text-white flex items-center justify-center transition-colors cursor-pointer"
                     >
-                      <Icon name="x" className="w-3.5 h-3.5" />
+                      <Icon name="x" className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
 
                 {!adminUnlocked ? (
-                  <div className="p-7 sm:p-10 flex flex-col items-center justify-center text-center overflow-y-auto">
-                    <div className="w-11 h-11 rounded-xl bg-rose-600/20 border border-rose-400/30 flex items-center justify-center text-rose-300 mb-3">
-                      <Icon name="lock" className="w-5 h-5" />
+                  <div className="p-8 sm:p-12 flex flex-col items-center justify-center text-center overflow-y-auto">
+                    <div className="w-12 h-12 rounded-xl bg-rose-600/20 border border-rose-400/30 flex items-center justify-center text-rose-300 mb-4">
+                      <Icon name="lock" className="w-6 h-6" />
                     </div>
-                    <h4 className="text-base font-bold text-white">Verifikasi Akses Admin</h4>
-                    <p className="text-xs text-[#C4A8B0] max-w-xs mt-1">
-                      Masukkan PIN pengelola untuk mengatur aplikasi, daftar harga, foto, dan teks
-                      tampilan.
+                    <h4 className="text-lg font-bold text-white">Verifikasi Akses Admin</h4>
+                    <p className="text-xs sm:text-sm text-[#C4A8B0] max-w-xs mt-1.5">
+                      Masukkan PIN pengelola untuk mengatur aplikasi, layar HP, daftar harga, dan
+                      teks tampilan.
                     </p>
 
-                    <form onSubmit={handleUnlockAdmin} className="mt-4 w-full max-w-xs space-y-2.5">
+                    <form onSubmit={handleUnlockAdmin} className="mt-5 w-full max-w-xs space-y-3">
                       <input
                         type="password"
                         value={pinInput}
                         onChange={(e) => setPinInput(e.target.value)}
                         placeholder="PIN Admin"
                         autoFocus
-                        className="w-full px-3.5 py-2 rounded-xl bg-[#0B0306] border border-rose-300/25 text-center text-xs text-white tracking-widest focus:outline-none focus:border-rose-400"
+                        className="w-full px-4 py-2.5 rounded-xl bg-[#0B0306] border border-rose-300/25 text-center text-sm text-white tracking-widest focus:outline-none focus:border-rose-400"
                       />
                       <button
                         type="submit"
-                        className="w-full py-2 rounded-xl bg-gradient-to-r from-rose-600 to-[#9F1239] text-white font-bold text-xs cursor-pointer"
+                        className="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-[#9F1239] text-white font-bold text-sm cursor-pointer"
                       >
                         Masuk Panel
                       </button>
@@ -2155,17 +2529,18 @@
                 ) : (
                   <>
                     {/* Tab Navigasi Admin */}
-                    <div className="px-3 sm:px-5 pt-1 bg-[#18070D] border-b border-rose-200/10 flex items-center gap-1 sm:gap-2 overflow-x-auto shrink-0">
+                    <div className="px-4 sm:px-6 pt-1 bg-[#18070D] border-b border-rose-200/10 flex items-center gap-2 overflow-x-auto shrink-0">
                       {[
                         { id: "apps", label: `Aplikasi (${apps.length})` },
                         { id: "pricing", label: `Price List (${pricingPlans.length})` },
-                        { id: "ui_text", label: "Foto, Teks UI & Kontak" },
+                        { id: "ui_text", label: "Layar HP, Foto & Teks" },
                         { id: "sync", label: "Sinkronisasi" }
                       ].map((tab) => (
                         <button
                           key={tab.id}
+                          type="button"
                           onClick={() => setAdminTab(tab.id)}
-                          className={`px-3 py-2 text-xs font-semibold border-b-2 whitespace-nowrap transition-colors cursor-pointer ${
+                          className={`px-3.5 py-2.5 text-xs sm:text-sm font-semibold border-b-2 whitespace-nowrap transition-colors cursor-pointer ${
                             adminTab === tab.id
                               ? "border-rose-500 text-white"
                               : "border-transparent text-rose-200/60 hover:text-white"
@@ -2176,15 +2551,15 @@
                       ))}
                     </div>
 
-                    <div className="p-3.5 sm:p-5 overflow-y-auto flex-1">
+                    <div className="p-4 sm:p-6 overflow-y-auto flex-1">
                       {/* ====================================================
                           TAB 1: KELOLA APLIKASI
                       ==================================================== */}
                       {adminTab === "apps" && (
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                          <form onSubmit={handleSaveApp} className="lg:col-span-7 space-y-3">
+                          <form onSubmit={handleSaveApp} className="lg:col-span-7 space-y-3.5">
                             <div className="flex items-center justify-between">
-                              <h4 className="text-xs sm:text-sm font-bold text-white">
+                              <h4 className="text-sm font-bold text-white">
                                 {editingApp ? `Edit: ${editingApp.name}` : "Tambah Aplikasi Baru"}
                               </h4>
                               {editingApp && (
@@ -2198,9 +2573,9 @@
                               )}
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
-                                <label className="block text-[11px] text-rose-200/80 mb-1">
+                                <label className="block text-xs text-rose-200/80 mb-1">
                                   Nama Aplikasi *
                                 </label>
                                 <input
@@ -2209,12 +2584,12 @@
                                   value={appForm.name}
                                   onChange={(e) => setAppForm({ ...appForm, name: e.target.value })}
                                   placeholder="BRO POS Toko & Warung"
-                                  className="w-full px-3 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                  className="w-full px-3 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs sm:text-sm text-white"
                                 />
                               </div>
 
                               <div>
-                                <label className="block text-[11px] text-rose-200/80 mb-1">
+                                <label className="block text-xs text-rose-200/80 mb-1">
                                   Versi & Ukuran File
                                 </label>
                                 <div className="grid grid-cols-2 gap-2">
@@ -2225,7 +2600,7 @@
                                       setAppForm({ ...appForm, version: e.target.value })
                                     }
                                     placeholder="v2.4.0"
-                                    className="w-full px-2.5 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                    className="w-full px-2.5 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs sm:text-sm text-white"
                                   />
                                   <input
                                     type="text"
@@ -2234,15 +2609,15 @@
                                       setAppForm({ ...appForm, fileSize: e.target.value })
                                     }
                                     placeholder="28 MB"
-                                    className="w-full px-2.5 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                    className="w-full px-2.5 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs sm:text-sm text-white"
                                   />
                                 </div>
                               </div>
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
-                                <label className="block text-[11px] text-rose-200/80 mb-1">
+                                <label className="block text-xs text-rose-200/80 mb-1">
                                   Perangkat
                                 </label>
                                 <select
@@ -2250,7 +2625,7 @@
                                   onChange={(e) =>
                                     setAppForm({ ...appForm, platform: e.target.value })
                                   }
-                                  className="w-full px-3 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                  className="w-full px-3 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs sm:text-sm text-white"
                                 >
                                   <option value="Android">Android (HP & Tablet)</option>
                                   <option value="Android Tablet">Android Tablet</option>
@@ -2259,7 +2634,7 @@
                               </div>
 
                               <div>
-                                <label className="block text-[11px] text-rose-200/80 mb-1">
+                                <label className="block text-xs text-rose-200/80 mb-1">
                                   Tagline Singkat
                                 </label>
                                 <input
@@ -2269,13 +2644,13 @@
                                     setAppForm({ ...appForm, tagline: e.target.value })
                                   }
                                   placeholder="Kasir khusus toko & warung..."
-                                  className="w-full px-3 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                  className="w-full px-3 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs sm:text-sm text-white"
                                 />
                               </div>
                             </div>
 
                             <div>
-                              <label className="block text-[11px] text-rose-200/80 mb-1">
+                              <label className="block text-xs text-rose-200/80 mb-1">
                                 Deskripsi Lengkap Aplikasi
                               </label>
                               <textarea
@@ -2285,14 +2660,14 @@
                                   setAppForm({ ...appForm, description: e.target.value })
                                 }
                                 placeholder="Jelaskan fitur utama aplikasi..."
-                                className="w-full px-3 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                className="w-full px-3 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs sm:text-sm text-white"
                               />
                             </div>
 
                             {/* Icon & Multi-Foto */}
-                            <div className="p-3 rounded-xl bg-[#1C080F] border border-rose-400/20 space-y-2">
+                            <div className="p-3.5 rounded-xl bg-[#1C080F] border border-rose-400/20 space-y-2.5">
                               <div>
-                                <label className="block text-[11px] font-semibold text-rose-200 mb-1">
+                                <label className="block text-xs font-semibold text-rose-200 mb-1">
                                   Link Gambar Icon Aplikasi (https://...)
                                 </label>
                                 <input
@@ -2302,40 +2677,40 @@
                                     setAppForm({ ...appForm, iconUrl: e.target.value })
                                   }
                                   placeholder="https://.../icon.png"
-                                  className="w-full px-3 py-1.5 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                  className="w-full px-3 py-2 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
                                 />
                               </div>
 
                               <div className="pt-2 border-t border-rose-200/10">
-                                <div className="flex items-center justify-between mb-1.5">
-                                  <span className="text-[11px] font-semibold text-rose-200">
+                                <div className="flex items-center justify-between mb-2">
+                                  <span className="text-xs font-semibold text-rose-200">
                                     Galeri Foto / Screenshot (Multi-Foto)
                                   </span>
                                   <button
                                     type="button"
                                     onClick={addGalleryField}
-                                    className="px-2 py-0.5 rounded bg-rose-600/30 hover:bg-rose-600 text-rose-100 text-[10px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                                    className="px-2.5 py-1 rounded-md bg-rose-600/30 hover:bg-rose-600 text-rose-100 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
                                   >
                                     <Icon name="plus" className="w-3 h-3" />
                                     <span>Tambah Foto</span>
                                   </button>
                                 </div>
 
-                                <div className="space-y-1.5">
+                                <div className="space-y-2">
                                   {appForm.galleryUrls.map((url, idx) => (
-                                    <div key={idx} className="flex items-center gap-1.5">
+                                    <div key={idx} className="flex items-center gap-2">
                                       <SafeUrlImage
                                         src={url}
                                         alt={`Foto ${idx + 1}`}
                                         fallbackLabel={`${idx + 1}`}
-                                        className="w-8 h-7 rounded object-cover shrink-0"
+                                        className="w-9 h-7 rounded object-cover shrink-0"
                                       />
                                       <input
                                         type="url"
                                         value={url}
                                         onChange={(e) => updateGalleryField(idx, e.target.value)}
                                         placeholder={`Link Foto #${idx + 1} (https://...)`}
-                                        className="flex-1 px-2.5 py-1 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                        className="flex-1 px-2.5 py-1.5 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
                                       />
                                       {appForm.galleryUrls.length > 1 && (
                                         <button
@@ -2343,7 +2718,7 @@
                                           onClick={() => removeGalleryField(idx)}
                                           className="p-1.5 rounded-lg bg-white/5 hover:bg-rose-600/40 text-rose-300 cursor-pointer"
                                         >
-                                          <Icon name="trash" className="w-3 h-3" />
+                                          <Icon name="trash" className="w-3.5 h-3.5" />
                                         </button>
                                       )}
                                     </div>
@@ -2353,7 +2728,7 @@
                             </div>
 
                             <div>
-                              <label className="block text-[11px] text-rose-200/80 mb-1">
+                              <label className="block text-xs text-rose-200/80 mb-1">
                                 Link Download File Aplikasi *
                               </label>
                               <input
@@ -2364,12 +2739,12 @@
                                   setAppForm({ ...appForm, downloadUrl: e.target.value })
                                 }
                                 placeholder="https://.../bropos.apk"
-                                className="w-full px-3 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                className="w-full px-3 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs sm:text-sm text-white"
                               />
                             </div>
 
                             <div>
-                              <label className="block text-[11px] text-rose-200/80 mb-1">
+                              <label className="block text-xs text-rose-200/80 mb-1">
                                 Changelog / Catatan Pembaruan
                               </label>
                               <textarea
@@ -2379,40 +2754,38 @@
                                   setAppForm({ ...appForm, changelog: e.target.value })
                                 }
                                 placeholder={"• Fitur baru A\n• Perbaikan bug B"}
-                                className="w-full px-3 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                className="w-full px-3 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs sm:text-sm text-white"
                               />
                             </div>
 
                             <button
                               type="submit"
-                              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-[#9F1239] text-white font-bold text-xs cursor-pointer"
+                              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-[#9F1239] text-white font-bold text-sm cursor-pointer"
                             >
                               {editingApp ? "Simpan Perubahan" : "Publikasikan Aplikasi"}
                             </button>
                           </form>
 
-                          <div className="lg:col-span-5 space-y-2">
-                            <h4 className="text-xs sm:text-sm font-bold text-white">
-                              Daftar Aplikasi
-                            </h4>
-                            <div className="space-y-2 max-h-[460px] overflow-y-auto pr-1">
+                          <div className="lg:col-span-5 space-y-2.5">
+                            <h4 className="text-sm font-bold text-white">Daftar Aplikasi</h4>
+                            <div className="space-y-2 max-h-[480px] overflow-y-auto pr-1">
                               {apps.map((item) => (
                                 <div
                                   key={item.id}
-                                  className="p-2.5 rounded-xl bg-[#1B080F] border border-rose-200/10 flex items-center justify-between gap-2"
+                                  className="p-3 rounded-xl bg-[#1B080F] border border-rose-200/10 flex items-center justify-between gap-2"
                                 >
-                                  <div className="flex items-center gap-2 min-w-0">
+                                  <div className="flex items-center gap-2.5 min-w-0">
                                     <SafeUrlImage
                                       src={item.iconUrl}
                                       alt={item.name}
                                       fallbackLabel={item.name}
-                                      className="w-8 h-8 rounded-lg object-cover shrink-0"
+                                      className="w-9 h-9 rounded-lg object-cover shrink-0"
                                     />
                                     <div className="min-w-0">
-                                      <div className="text-xs font-bold text-white truncate">
+                                      <div className="text-xs sm:text-sm font-bold text-white truncate">
                                         {item.name}
                                       </div>
-                                      <div className="text-[10px] text-rose-200/65">
+                                      <div className="text-[11px] text-rose-200/65">
                                         {item.version} • {(item.galleryUrls || []).length} Foto
                                       </div>
                                     </div>
@@ -2422,14 +2795,14 @@
                                     <button
                                       type="button"
                                       onClick={() => startEditApp(item)}
-                                      className="p-1.5 rounded-lg bg-white/5 hover:bg-rose-600/30 text-rose-200 cursor-pointer"
+                                      className="p-2 rounded-lg bg-white/5 hover:bg-rose-600/30 text-rose-200 cursor-pointer"
                                     >
                                       <Icon name="edit" className="w-3.5 h-3.5" />
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => setConfirmDelete({ type: "app", id: item.id })}
-                                      className="p-1.5 rounded-lg bg-white/5 hover:bg-rose-600/40 text-rose-300 cursor-pointer"
+                                      className="p-2 rounded-lg bg-white/5 hover:bg-rose-600/40 text-rose-300 cursor-pointer"
                                     >
                                       <Icon name="trash" className="w-3.5 h-3.5" />
                                     </button>
@@ -2442,13 +2815,13 @@
                       )}
 
                       {/* ====================================================
-                          TAB 2: KELOLA PRICE LIST (1, 3, 6 BULAN & LIFETIME)
+                          TAB 2: KELOLA PRICE LIST
                       ==================================================== */}
                       {adminTab === "pricing" && (
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                          <form onSubmit={handleSavePlan} className="lg:col-span-7 space-y-3">
+                          <form onSubmit={handleSavePlan} className="lg:col-span-7 space-y-3.5">
                             <div className="flex items-center justify-between">
-                              <h4 className="text-xs sm:text-sm font-bold text-white">
+                              <h4 className="text-sm font-bold text-white">
                                 {editingPlan ? `Edit Paket: ${editingPlan.name}` : "Tambah Paket Harga"}
                               </h4>
                               {editingPlan && (
@@ -2462,9 +2835,9 @@
                               )}
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
-                                <label className="block text-[11px] text-rose-200/80 mb-1">
+                                <label className="block text-xs text-rose-200/80 mb-1">
                                   Nama Paket *
                                 </label>
                                 <input
@@ -2473,12 +2846,12 @@
                                   value={planForm.name}
                                   onChange={(e) => setPlanForm({ ...planForm, name: e.target.value })}
                                   placeholder="Paket 1 Bulan / Paket Lifetime"
-                                  className="w-full px-3 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                  className="w-full px-3 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs sm:text-sm text-white"
                                 />
                               </div>
 
                               <div>
-                                <label className="block text-[11px] text-rose-200/80 mb-1">
+                                <label className="block text-xs text-rose-200/80 mb-1">
                                   Label Badge (Opsional)
                                 </label>
                                 <input
@@ -2486,14 +2859,14 @@
                                   value={planForm.badge}
                                   onChange={(e) => setPlanForm({ ...planForm, badge: e.target.value })}
                                   placeholder="Paling Diminati"
-                                  className="w-full px-3 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                  className="w-full px-3 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs sm:text-sm text-white"
                                 />
                               </div>
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
-                                <label className="block text-[11px] text-rose-200/80 mb-1">
+                                <label className="block text-xs text-rose-200/80 mb-1">
                                   Nominal Harga *
                                 </label>
                                 <input
@@ -2504,13 +2877,13 @@
                                     setPlanForm({ ...planForm, price: e.target.value })
                                   }
                                   placeholder="Rp 35.000"
-                                  className="w-full px-3 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                  className="w-full px-3 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs sm:text-sm text-white"
                                 />
                               </div>
 
                               <div>
-                                <label className="block text-[11px] text-rose-200/80 mb-1">
-                                  Durasi / Keterangan Masa Aktif
+                                <label className="block text-xs text-rose-200/80 mb-1">
+                                  Durasi / Masa Aktif
                                 </label>
                                 <input
                                   type="text"
@@ -2519,13 +2892,13 @@
                                     setPlanForm({ ...planForm, period: e.target.value })
                                   }
                                   placeholder="/ 1 bulan atau 1x bayar permanen"
-                                  className="w-full px-3 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                  className="w-full px-3 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs sm:text-sm text-white"
                                 />
                               </div>
                             </div>
 
                             <div>
-                              <label className="block text-[11px] text-rose-200/80 mb-1">
+                              <label className="block text-xs text-rose-200/80 mb-1">
                                 Deskripsi Singkat Paket
                               </label>
                               <input
@@ -2535,13 +2908,12 @@
                                   setPlanForm({ ...planForm, subtitle: e.target.value })
                                 }
                                 placeholder="Lisensi aktif 30 hari untuk 1 perangkat Android"
-                                className="w-full px-3 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                className="w-full px-3 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs sm:text-sm text-white"
                               />
                             </div>
 
-                            {/* Spesial Fitur Paket */}
-                            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-400/25 space-y-2">
-                              <label className="block text-[11px] font-bold text-amber-300">
+                            <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-400/25 space-y-2">
+                              <label className="block text-xs font-bold text-amber-200">
                                 Spesial Fitur Paket Ini
                               </label>
                               <input
@@ -2565,7 +2937,7 @@
                             </div>
 
                             <div>
-                              <label className="block text-[11px] text-rose-200/80 mb-1">
+                              <label className="block text-xs text-rose-200/80 mb-1">
                                 Daftar Poin Fitur (1 baris = 1 poin)
                               </label>
                               <textarea
@@ -2575,7 +2947,7 @@
                                   setPlanForm({ ...planForm, featuresText: e.target.value })
                                 }
                                 placeholder={"Berjalan 100% offline\nBackup 1 file otomatis"}
-                                className="w-full px-3 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                className="w-full px-3 py-2 rounded-xl bg-[#0B0306] border border-rose-200/15 text-xs sm:text-sm text-white"
                               />
                             </div>
 
@@ -2592,8 +2964,8 @@
                                 <span>Tandai Paket Unggulan</span>
                               </label>
 
-                              <div className="flex items-center gap-1.5">
-                                <span className="text-[11px] text-rose-200/70">Urutan:</span>
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs text-rose-200/70">Urutan:</span>
                                 <input
                                   type="number"
                                   min="1"
@@ -2601,23 +2973,21 @@
                                   onChange={(e) =>
                                     setPlanForm({ ...planForm, orderOrder: e.target.value })
                                   }
-                                  className="w-12 px-2 py-1 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white text-center"
+                                  className="w-14 px-2 py-1 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white text-center"
                                 />
                               </div>
                             </div>
 
                             <button
                               type="submit"
-                              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-[#9F1239] text-white font-bold text-xs cursor-pointer"
+                              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-[#9F1239] text-white font-bold text-sm cursor-pointer"
                             >
                               {editingPlan ? "Simpan Perubahan Paket" : "Tambah Paket Harga"}
                             </button>
                           </form>
 
-                          <div className="lg:col-span-5 space-y-2">
-                            <h4 className="text-xs sm:text-sm font-bold text-white">
-                              Daftar Paket Harga
-                            </h4>
+                          <div className="lg:col-span-5 space-y-2.5">
+                            <h4 className="text-sm font-bold text-white">Daftar Paket Harga</h4>
                             <div className="space-y-2">
                               {pricingPlans.map((plan) => (
                                 <div
@@ -2625,10 +2995,10 @@
                                   className="p-3 rounded-xl bg-[#1B080F] border border-rose-200/10 flex items-center justify-between gap-2"
                                 >
                                   <div className="min-w-0">
-                                    <div className="text-xs font-bold text-white truncate">
+                                    <div className="text-xs sm:text-sm font-bold text-white truncate">
                                       {plan.name}
                                     </div>
-                                    <div className="text-[11px] text-rose-300 mt-0.5">
+                                    <div className="text-xs text-rose-300 mt-0.5">
                                       {plan.price || plan.monthlyPrice}{" "}
                                       {plan.period || plan.monthlyPeriod}
                                     </div>
@@ -2637,14 +3007,14 @@
                                     <button
                                       type="button"
                                       onClick={() => startEditPlan(plan)}
-                                      className="p-1.5 rounded-lg bg-white/5 hover:bg-rose-600/30 text-rose-200 cursor-pointer"
+                                      className="p-2 rounded-lg bg-white/5 hover:bg-rose-600/30 text-rose-200 cursor-pointer"
                                     >
                                       <Icon name="edit" className="w-3.5 h-3.5" />
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => setConfirmDelete({ type: "plan", id: plan.id })}
-                                      className="p-1.5 rounded-lg bg-white/5 hover:bg-rose-600/40 text-rose-300 cursor-pointer"
+                                      className="p-2 rounded-lg bg-white/5 hover:bg-rose-600/40 text-rose-300 cursor-pointer"
                                     >
                                       <Icon name="trash" className="w-3.5 h-3.5" />
                                     </button>
@@ -2657,16 +3027,14 @@
                       )}
 
                       {/* ====================================================
-                          TAB 3: FOTO BRAND, GAMBAR HALAMAN 2, TEKS UI & KONTAK
+                          TAB 3: LAYAR HP SLIDE 2, LOGO BRAND, TEKS UI & KONTAK
                       ==================================================== */}
                       {adminTab === "ui_text" && (
                         <form onSubmit={handleSaveBrandAndUiText} className="max-w-4xl space-y-5">
                           <div className="flex items-center justify-between gap-2">
-                            <div>
-                              <h4 className="text-xs sm:text-sm font-bold text-white">
-                                Pengaturan Logo Brand, Gambar Halaman 2, Teks UI & Kontak
-                              </h4>
-                            </div>
+                            <h4 className="text-sm font-bold text-white">
+                              Pengaturan Layar HP (Slide 2), Logo Brand, Teks UI & Kontak
+                            </h4>
                             <button
                               type="submit"
                               className="px-4 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-[#9F1239] text-white font-bold text-xs cursor-pointer shrink-0"
@@ -2675,15 +3043,83 @@
                             </button>
                           </div>
 
-                          {/* Blok 1: Logo Brand & Gambar Halaman 2 */}
-                          <div className="p-3.5 rounded-xl bg-[#1A070D] border border-rose-400/25 space-y-3">
-                            <div className="text-[11px] font-bold text-rose-300 uppercase tracking-wider">
-                              1. Logo Brand & Gambar Halaman 2 (Section 02)
+                          {/* Blok 1: Layar HP Slide 2 & Logo Brand */}
+                          <div className="p-4 rounded-xl bg-[#1A070D] border border-rose-400/25 space-y-3.5">
+                            <div className="text-xs font-bold text-rose-300 uppercase tracking-wider">
+                              1. Layar Mockup HP (Slide 2) & Logo Brand
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
-                                <label className="block text-[11px] text-rose-200/80 mb-1">
+                                <label className="block text-xs text-rose-200/80 mb-1">
+                                  Mode Tampilan Layar HP (Slide 2)
+                                </label>
+                                <select
+                                  value={brandConfig.sec2PhoneMode || "custom_image"}
+                                  onChange={(e) =>
+                                    setBrandConfig({
+                                      ...brandConfig,
+                                      sec2PhoneMode: e.target.value
+                                    })
+                                  }
+                                  className="w-full px-3 py-2 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                >
+                                  <option value="custom_image">Gunakan Foto Link Layar HP</option>
+                                  <option value="brand_logo">Gunakan Logo Brand BRO POS</option>
+                                  <option value="app_preview">
+                                    Ikuti Foto Aplikasi yang Dipilih
+                                  </option>
+                                </select>
+                              </div>
+
+                              <div>
+                                <label className="block text-xs text-rose-200/80 mb-1">
+                                  Keterangan Bawah Layar HP
+                                </label>
+                                <input
+                                  type="text"
+                                  value={brandConfig.sec2PhoneCaption || ""}
+                                  onChange={(e) =>
+                                    setBrandConfig({
+                                      ...brandConfig,
+                                      sec2PhoneCaption: e.target.value
+                                    })
+                                  }
+                                  placeholder="Antarmuka Kasir Cepat & Ringan"
+                                  className="w-full px-3 py-2 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                />
+                              </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              <div>
+                                <label className="block text-xs text-rose-200/80 mb-1">
+                                  Link Foto Layar HP Slide 2 (https://...)
+                                </label>
+                                <div className="flex items-center gap-2">
+                                  <SafeUrlImage
+                                    src={brandConfig.sec2PhoneImageUrl}
+                                    alt="Layar HP"
+                                    fallbackLabel="HP"
+                                    className="w-10 h-10 rounded-lg object-cover shrink-0"
+                                  />
+                                  <input
+                                    type="url"
+                                    value={brandConfig.sec2PhoneImageUrl || ""}
+                                    onChange={(e) =>
+                                      setBrandConfig({
+                                        ...brandConfig,
+                                        sec2PhoneImageUrl: e.target.value
+                                      })
+                                    }
+                                    placeholder="https://.../foto-layar-hp.jpg"
+                                    className="flex-1 px-3 py-2 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                  />
+                                </div>
+                              </div>
+
+                              <div>
+                                <label className="block text-xs text-rose-200/80 mb-1">
                                   Link Foto Logo Brand (Header & Footer)
                                 </label>
                                 <div className="flex items-center gap-2">
@@ -2691,7 +3127,7 @@
                                     src={brandConfig.brandLogoUrl}
                                     alt="Logo Brand"
                                     fallbackLabel="BP"
-                                    className="w-9 h-9 rounded-lg object-cover shrink-0"
+                                    className="w-10 h-10 rounded-lg object-cover shrink-0"
                                   />
                                   <input
                                     type="url"
@@ -2703,66 +3139,39 @@
                                       })
                                     }
                                     placeholder="https://.../logo-bropos.png"
-                                    className="flex-1 px-3 py-1.5 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                    className="flex-1 px-3 py-2 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
                                   />
                                 </div>
-                              </div>
-
-                              <div>
-                                <label className="block text-[11px] text-rose-200/80 mb-1">
-                                  Tampilan Gambar di Halaman 2 (Bagian 02)
-                                </label>
-                                <select
-                                  value={brandConfig.sec2ImageMode || "custom"}
-                                  onChange={(e) =>
-                                    setBrandConfig({
-                                      ...brandConfig,
-                                      sec2ImageMode: e.target.value
-                                    })
-                                  }
-                                  className="w-full px-3 py-2 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
-                                >
-                                  <option value="custom">Gunakan Link Gambar Halaman 2</option>
-                                  <option value="brand_logo">Gunakan Logo Brand</option>
-                                </select>
                               </div>
                             </div>
 
                             <div>
-                              <label className="block text-[11px] text-rose-200/80 mb-1">
-                                Link Foto Gambar Halaman 2 (https://...)
+                              <label className="block text-xs text-rose-200/80 mb-1">
+                                Link Video Demo (Opsional — untuk Tombol Play di Hero)
                               </label>
-                              <div className="flex items-center gap-2">
-                                <SafeUrlImage
-                                  src={brandConfig.sec2ImageUrl}
-                                  alt="Gambar Halaman 2"
-                                  fallbackLabel="02"
-                                  className="w-12 h-9 rounded-lg object-cover shrink-0"
-                                />
-                                <input
-                                  type="url"
-                                  value={brandConfig.sec2ImageUrl || ""}
-                                  onChange={(e) =>
-                                    setBrandConfig({
-                                      ...brandConfig,
-                                      sec2ImageUrl: e.target.value
-                                    })
-                                  }
-                                  placeholder="https://.../gambar-bagian-2.jpg"
-                                  className="flex-1 px-3 py-1.5 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
-                                />
-                              </div>
+                              <input
+                                type="url"
+                                value={brandConfig.showreelVideoUrl || ""}
+                                onChange={(e) =>
+                                  setBrandConfig({
+                                    ...brandConfig,
+                                    showreelVideoUrl: e.target.value
+                                  })
+                                }
+                                placeholder="https://youtube.com/watch?v=... (kosongkan jika hanya pop-up panduan)"
+                                className="w-full px-3 py-2 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                              />
                             </div>
                           </div>
 
                           {/* Blok 2: Hero Section & PIN */}
-                          <div className="p-3.5 rounded-xl bg-[#1A070D] border border-rose-200/15 space-y-3">
-                            <div className="text-[11px] font-bold text-rose-300 uppercase tracking-wider">
+                          <div className="p-4 rounded-xl bg-[#1A070D] border border-rose-200/15 space-y-3">
+                            <div className="text-xs font-bold text-rose-300 uppercase tracking-wider">
                               2. Teks Bagian Atas (Hero) & PIN Admin
                             </div>
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                               <div>
-                                <label className="block text-[11px] text-rose-200/75 mb-1">
+                                <label className="block text-xs text-rose-200/75 mb-1">
                                   Nama Brand
                                 </label>
                                 <input
@@ -2771,12 +3180,12 @@
                                   onChange={(e) =>
                                     setBrandConfig({ ...brandConfig, brandName: e.target.value })
                                   }
-                                  className="w-full px-3 py-1.5 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                  className="w-full px-3 py-2 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
                                 />
                               </div>
                               <div>
-                                <label className="block text-[11px] text-rose-200/75 mb-1">
-                                  Badge Atas
+                                <label className="block text-xs text-rose-200/75 mb-1">
+                                  Teks Eyebrow Atas
                                 </label>
                                 <input
                                   type="text"
@@ -2784,11 +3193,11 @@
                                   onChange={(e) =>
                                     setBrandConfig({ ...brandConfig, badgeText: e.target.value })
                                   }
-                                  className="w-full px-3 py-1.5 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                  className="w-full px-3 py-2 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
                                 />
                               </div>
                               <div>
-                                <label className="block text-[11px] text-rose-200/75 mb-1">
+                                <label className="block text-xs text-rose-200/75 mb-1">
                                   PIN Panel Admin
                                 </label>
                                 <input
@@ -2797,14 +3206,14 @@
                                   onChange={(e) =>
                                     setBrandConfig({ ...brandConfig, adminPin: e.target.value })
                                   }
-                                  className="w-full px-3 py-1.5 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                  className="w-full px-3 py-2 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
                                 />
                               </div>
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
-                                <label className="block text-[11px] text-rose-200/75 mb-1">
+                                <label className="block text-xs text-rose-200/75 mb-1">
                                   Judul Utama Baris 1
                                 </label>
                                 <input
@@ -2816,11 +3225,11 @@
                                       heroTitleLine1: e.target.value
                                     })
                                   }
-                                  className="w-full px-3 py-1.5 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                  className="w-full px-3 py-2 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
                                 />
                               </div>
                               <div>
-                                <label className="block text-[11px] text-rose-200/75 mb-1">
+                                <label className="block text-xs text-rose-200/75 mb-1">
                                   Judul Utama Baris 2
                                 </label>
                                 <input
@@ -2832,13 +3241,13 @@
                                       heroTitleLine2: e.target.value
                                     })
                                   }
-                                  className="w-full px-3 py-1.5 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                  className="w-full px-3 py-2 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
                                 />
                               </div>
                             </div>
 
                             <div>
-                              <label className="block text-[11px] text-rose-200/75 mb-1">
+                              <label className="block text-xs text-rose-200/75 mb-1">
                                 Deskripsi Utama
                               </label>
                               <textarea
@@ -2847,17 +3256,17 @@
                                 onChange={(e) =>
                                   setBrandConfig({ ...brandConfig, heroSubtitle: e.target.value })
                                 }
-                                className="w-full px-3 py-1.5 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                className="w-full px-3 py-2 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
                               />
                             </div>
                           </div>
 
                           {/* Blok 3: Keunggulan & 3 Pilar */}
-                          <div className="p-3.5 rounded-xl bg-[#1A070D] border border-rose-200/15 space-y-3">
-                            <div className="text-[11px] font-bold text-rose-300 uppercase tracking-wider">
+                          <div className="p-4 rounded-xl bg-[#1A070D] border border-rose-200/15 space-y-3">
+                            <div className="text-xs font-bold text-rose-300 uppercase tracking-wider">
                               3. Teks Keunggulan & 3 Kartu Fitur
                             </div>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <input
                                 type="text"
                                 value={brandConfig.sec1TitleLine1}
@@ -2867,7 +3276,7 @@
                                     sec1TitleLine1: e.target.value
                                   })
                                 }
-                                className="w-full px-3 py-1.5 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                className="w-full px-3 py-2 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
                               />
                               <input
                                 type="text"
@@ -2878,15 +3287,15 @@
                                     sec1TitleLine2: e.target.value
                                   })
                                 }
-                                className="w-full px-3 py-1.5 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                className="w-full px-3 py-2 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
                               />
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                               {[1, 2, 3].map((num) => (
                                 <div
                                   key={num}
-                                  className="p-2.5 rounded-lg bg-[#110408] border border-rose-200/10 space-y-1.5"
+                                  className="p-2.5 rounded-lg bg-[#110408] border border-rose-200/10 space-y-2"
                                 >
                                   <input
                                     type="text"
@@ -2897,7 +3306,7 @@
                                         [`pillar${num}Title`]: e.target.value
                                       })
                                     }
-                                    className="w-full px-2 py-1 rounded bg-[#0B0306] border border-rose-200/15 text-xs font-semibold text-white"
+                                    className="w-full px-2.5 py-1.5 rounded bg-[#0B0306] border border-rose-200/15 text-xs font-semibold text-white"
                                   />
                                   <textarea
                                     rows={2}
@@ -2908,22 +3317,22 @@
                                         [`pillar${num}Desc`]: e.target.value
                                       })
                                     }
-                                    className="w-full px-2 py-1 rounded bg-[#0B0306] border border-rose-200/15 text-[11px] text-rose-100"
+                                    className="w-full px-2.5 py-1.5 rounded bg-[#0B0306] border border-rose-200/15 text-xs text-rose-100"
                                   />
                                 </div>
                               ))}
                             </div>
                           </div>
 
-                          {/* Blok 4: Judul Halaman 2, Harga & Kontak */}
-                          <div className="p-3.5 rounded-xl bg-[#1A070D] border border-rose-200/15 space-y-3">
-                            <div className="text-[11px] font-bold text-rose-300 uppercase tracking-wider">
-                              4. Judul Halaman 2, Harga & Kontak Admin
+                          {/* Blok 4: Judul Slide 2, Harga & Kontak */}
+                          <div className="p-4 rounded-xl bg-[#1A070D] border border-rose-200/15 space-y-3">
+                            <div className="text-xs font-bold text-rose-300 uppercase tracking-wider">
+                              4. Judul Slide 2, Harga & Kontak Admin
                             </div>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
-                                <label className="block text-[11px] text-rose-200/75 mb-1">
-                                  Judul Bagian 2 Baris 1
+                                <label className="block text-xs text-rose-200/75 mb-1">
+                                  Judul Slide 2 Baris 1
                                 </label>
                                 <input
                                   type="text"
@@ -2934,12 +3343,12 @@
                                       sec2TitleLine1: e.target.value
                                     })
                                   }
-                                  className="w-full px-3 py-1.5 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                  className="w-full px-3 py-2 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
                                 />
                               </div>
                               <div>
-                                <label className="block text-[11px] text-rose-200/75 mb-1">
-                                  Judul Bagian 2 Baris 2
+                                <label className="block text-xs text-rose-200/75 mb-1">
+                                  Judul Slide 2 Baris 2
                                 </label>
                                 <input
                                   type="text"
@@ -2950,11 +3359,11 @@
                                       sec2TitleLine2: e.target.value
                                     })
                                   }
-                                  className="w-full px-3 py-1.5 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                  className="w-full px-3 py-2 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
                                 />
                               </div>
                               <div>
-                                <label className="block text-[11px] text-rose-200/75 mb-1">
+                                <label className="block text-xs text-rose-200/75 mb-1">
                                   Judul Bagian Daftar Harga
                                 </label>
                                 <input
@@ -2963,11 +3372,11 @@
                                   onChange={(e) =>
                                     setBrandConfig({ ...brandConfig, sec3Title: e.target.value })
                                   }
-                                  className="w-full px-3 py-1.5 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                  className="w-full px-3 py-2 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
                                 />
                               </div>
                               <div>
-                                <label className="block text-[11px] text-rose-200/75 mb-1">
+                                <label className="block text-xs text-rose-200/75 mb-1">
                                   Judul Kotak Kontak Admin
                                 </label>
                                 <input
@@ -2976,14 +3385,14 @@
                                   onChange={(e) =>
                                     setBrandConfig({ ...brandConfig, sec4Title: e.target.value })
                                   }
-                                  className="w-full px-3 py-1.5 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                  className="w-full px-3 py-2 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
                                 />
                               </div>
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-rose-200/10">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-rose-200/10">
                               <div>
-                                <label className="block text-[11px] text-rose-200/75 mb-1">
+                                <label className="block text-xs text-rose-200/75 mb-1">
                                   Nomor WhatsApp Admin (Awali 62...)
                                 </label>
                                 <input
@@ -2995,11 +3404,11 @@
                                       whatsappNumber: e.target.value
                                     })
                                   }
-                                  className="w-full px-3 py-1.5 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                  className="w-full px-3 py-2 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
                                 />
                               </div>
                               <div>
-                                <label className="block text-[11px] text-rose-200/75 mb-1">
+                                <label className="block text-xs text-rose-200/75 mb-1">
                                   Username Telegram Admin (Tanpa @)
                                 </label>
                                 <input
@@ -3011,11 +3420,11 @@
                                       telegramUsername: e.target.value
                                     })
                                   }
-                                  className="w-full px-3 py-1.5 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                  className="w-full px-3 py-2 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
                                 />
                               </div>
                               <div>
-                                <label className="block text-[11px] text-rose-200/75 mb-1">
+                                <label className="block text-xs text-rose-200/75 mb-1">
                                   Email Dukungan
                                 </label>
                                 <input
@@ -3024,11 +3433,11 @@
                                   onChange={(e) =>
                                     setBrandConfig({ ...brandConfig, supportEmail: e.target.value })
                                   }
-                                  className="w-full px-3 py-1.5 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                  className="w-full px-3 py-2 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
                                 />
                               </div>
                               <div>
-                                <label className="block text-[11px] text-rose-200/75 mb-1">
+                                <label className="block text-xs text-rose-200/75 mb-1">
                                   Jam Layanan
                                 </label>
                                 <input
@@ -3040,7 +3449,7 @@
                                       operationalHours: e.target.value
                                     })
                                   }
-                                  className="w-full px-3 py-1.5 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
+                                  className="w-full px-3 py-2 rounded-lg bg-[#0B0306] border border-rose-200/15 text-xs text-white"
                                 />
                               </div>
                             </div>
@@ -3048,7 +3457,7 @@
 
                           <button
                             type="submit"
-                            className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-[#9F1239] text-white font-bold text-xs cursor-pointer"
+                            className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-rose-600 to-[#9F1239] text-white font-bold text-sm cursor-pointer"
                           >
                             Simpan Semua Perubahan
                           </button>
@@ -3061,16 +3470,16 @@
                       {adminTab === "sync" && (
                         <div className="max-w-lg space-y-4">
                           <div>
-                            <h4 className="text-xs sm:text-sm font-bold text-white">
+                            <h4 className="text-sm font-bold text-white">
                               Status & Sinkronisasi Database Cloud
                             </h4>
-                            <p className="text-xs text-[#C4A8B0] mt-1 leading-relaxed">
-                              Koneksi database sudah tertanam langsung di dalam web sehingga semua
-                              pengunjung dari HP maupun laptop otomatis membaca pembaruan terbaru.
+                            <p className="text-xs sm:text-sm text-[#C4A8B0] mt-1 leading-relaxed">
+                              Koneksi database Firebase sudah tertanam langsung sehingga semua
+                              pengunjung dari HP maupun laptop otomatis melihat pembaruan terbaru.
                             </p>
                           </div>
 
-                          <div className="p-3.5 rounded-xl bg-[#1A070D] border border-rose-400/25 space-y-2 text-xs">
+                          <div className="p-4 rounded-xl bg-[#1A070D] border border-rose-400/25 space-y-2.5 text-xs sm:text-sm">
                             <div className="flex items-center justify-between">
                               <span className="text-rose-200/75">Status Koneksi:</span>
                               <span className="font-bold text-rose-200">
@@ -3091,11 +3500,11 @@
                             type="button"
                             onClick={handleManualSync}
                             disabled={isSyncingNow}
-                            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-[#9F1239] text-white font-bold text-xs inline-flex items-center gap-2 cursor-pointer"
+                            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-[#9F1239] text-white font-bold text-xs sm:text-sm inline-flex items-center gap-2 cursor-pointer"
                           >
                             <Icon
                               name="refresh"
-                              className={`w-3.5 h-3.5 ${isSyncingNow ? "animate-spin" : ""}`}
+                              className={`w-4 h-4 ${isSyncingNow ? "animate-spin" : ""}`}
                             />
                             <span>
                               {isSyncingNow ? "Menyinkronkan..." : "Sinkronkan Data Sekarang"}
@@ -3115,21 +3524,23 @@
           ================================================================ */}
           {confirmDelete && (
             <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
-              <div className="w-full max-w-xs rounded-2xl bg-[#1A070D] border border-rose-400/30 p-4 text-center shadow-2xl">
-                <h4 className="text-sm font-bold text-white">Konfirmasi Hapus</h4>
-                <p className="text-xs text-rose-200/75 mt-1">
+              <div className="w-full max-w-xs rounded-2xl bg-[#1A070D] border border-rose-400/30 p-5 text-center shadow-2xl">
+                <h4 className="text-base font-bold text-white">Konfirmasi Hapus</h4>
+                <p className="text-xs text-rose-200/75 mt-1.5">
                   Data yang dihapus tidak dapat dikembalikan. Lanjutkan?
                 </p>
-                <div className="mt-4 flex items-center gap-2">
+                <div className="mt-5 flex items-center gap-2.5">
                   <button
+                    type="button"
                     onClick={() => setConfirmDelete(null)}
-                    className="flex-1 py-2 rounded-full bg-white/10 text-white text-xs font-semibold cursor-pointer"
+                    className="flex-1 py-2.5 rounded-xl bg-white/10 text-white text-xs font-semibold cursor-pointer"
                   >
                     Batal
                   </button>
                   <button
+                    type="button"
                     onClick={handleExecuteDelete}
-                    className="flex-1 py-2 rounded-full bg-rose-600 text-white text-xs font-semibold cursor-pointer"
+                    className="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-semibold cursor-pointer"
                   >
                     Ya, Hapus
                   </button>
@@ -3142,8 +3553,8 @@
               TOAST NOTIFICATION (TEMA BURGUNDY)
           ================================================================ */}
           {toast && (
-            <div className="fixed bottom-4 right-4 left-4 sm:left-auto z-[70] sm:max-w-sm px-3.5 py-2.5 rounded-xl bg-[#220911] border border-rose-400/40 shadow-2xl flex items-center gap-2 text-xs text-white">
-              <span className="w-2 h-2 rounded-full shrink-0 bg-rose-400" />
+            <div className="fixed bottom-4 right-4 left-4 sm:left-auto z-[70] sm:max-w-sm px-4 py-3 rounded-xl bg-[#220911] border border-rose-400/40 shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm text-white">
+              <span className="w-2 h-2 rounded-sm shrink-0 bg-rose-400" />
               <span>{toast.message}</span>
             </div>
           )}
