@@ -111,7 +111,7 @@
     const { useState, useEffect, useMemo, useRef, useCallback } = React;
 
     // ========================================================================
-    // 1. KONFIGURASI PROJECT ID FIREBASE (CUKUP ISI NAMA PROJECT ID SAJA)
+    // 1. KONFIGURASI PROJECT ID FIREBASE (ISI DI SINI AGAR AKTIF DI SEMUA HP/LAPTOP)
     // ========================================================================
     const DEFAULT_FIREBASE_PROJECT_ID = "";
 
@@ -528,6 +528,7 @@
     // ========================================================================
     function App() {
       const [fbContext, setFbContext] = useState(null);
+      const [dbSynced, setDbSynced] = useState(false);
       const [user, setUser] = useState(null);
       const [apps, setApps] = useState(INITIAL_APPS);
       const [pricingPlans, setPricingPlans] = useState(INITIAL_PRICING);
@@ -684,6 +685,7 @@
         const unsubApps = sdk.onSnapshot(
           appsCol,
           (snapshot) => {
+            setDbSynced(true);
             if (snapshot.empty) {
               INITIAL_APPS.forEach(async (item) => {
                 try {
@@ -709,7 +711,9 @@
               setApps(list);
             }
           },
-          () => {}
+          () => {
+            setDbSynced(false);
+          }
         );
 
         const pricingCol = sdk.collection(db, "artifacts", namespaceId, "public", "data", "pricing");
@@ -3358,15 +3362,58 @@
                           TAB 4: KONEKSI DATABASE (PROJECT ID SAJA)
                       ==================================================== */}
                       {adminTab === "database" && (
-                        <div className="max-w-md space-y-4">
+                        <div className="max-w-lg space-y-4">
                           <div>
                             <h4 className="text-sm sm:text-base font-bold text-white">
                               Koneksi Database Cloud
                             </h4>
                             <p className="text-xs text-[#C4A8B0] mt-1 leading-relaxed">
-                              Masukkan <strong>Project ID</strong> Anda untuk menyimpan katalog
-                              aplikasi, daftar harga, dan perubahan teks UI.
+                              Masukkan <strong>Project ID</strong> untuk menghubungkan browser ini.
+                              Agar otomatis terhubung di semua HP/perangkat lain, pastikan nama
+                              Project ID juga sudah diisi pada variabel{" "}
+                              <code className="text-rose-200">DEFAULT_FIREBASE_PROJECT_ID</code> di
+                              dalam file <code className="text-rose-200">index.html</code>.
                             </p>
+                          </div>
+
+                          {/* Indikator Status Koneksi */}
+                          <div
+                            className={`p-3.5 rounded-xl border text-xs flex items-center gap-2.5 ${
+                              fbContext && dbSynced
+                                ? "bg-emerald-950/40 border-emerald-500/30 text-emerald-200"
+                                : fbContext
+                                ? "bg-amber-950/40 border-amber-500/30 text-amber-200"
+                                : "bg-rose-950/40 border-rose-500/30 text-rose-200"
+                            }`}
+                          >
+                            <span
+                              className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                                fbContext && dbSynced
+                                  ? "bg-emerald-400"
+                                  : fbContext
+                                  ? "bg-amber-400 animate-pulse"
+                                  : "bg-rose-400"
+                              }`}
+                            />
+                            <div>
+                              {fbContext && dbSynced ? (
+                                <span>
+                                  <strong>Terhubung ke Firestore:</strong>{" "}
+                                  <code>{fbContext.namespaceId}</code>
+                                </span>
+                              ) : fbContext ? (
+                                <span>
+                                  <strong>Menyambungkan ke:</strong>{" "}
+                                  <code>{fbContext.namespaceId}</code> (Pastikan Firestore Rules
+                                  sudah di-Publish)
+                                </span>
+                              ) : (
+                                <span>
+                                  <strong>Belum Terhubung:</strong> Masih menampilkan data bawaan
+                                  lokal
+                                </span>
+                              )}
+                            </div>
                           </div>
 
                           <form onSubmit={handleSaveProjectId} className="space-y-3.5">
